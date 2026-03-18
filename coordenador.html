@@ -785,7 +785,7 @@
 /* ══════════════════════════════════════════════════════
    CONFIGURAÇÃO
 ══════════════════════════════════════════════════════ */
-const APPS_SCRIPT_URL = 'https://script.google.com/a/macros/riogrande.ifrs.edu.br/s/AKfycbwOZKRVvkNZWoh5MjuZLHDAse4UGJryQYfqtMYpaNU-LrYRmO1rb69E41BFLxc0glNKFw/exec';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/SEU_SCRIPT_ID/exec';
 
 /* ──────────────────────────────────────────────────────
    DADOS SIMULADOS
@@ -827,34 +827,98 @@ let avalEditando = null;
 const assiduidade = {}; // { projId_candId_mes: bool }
 
 /* ══ INIT ══ */
-(function init() {
-  // Valida token na URL
+(async function init() {
   const params = new URLSearchParams(location.search);
   const token  = params.get('token');
 
-  // Em produção: fetch ao Apps Script para validar token
-  // Por ora aceita token da simulação ou ausência (dev mode)
-  const valid = !token || token === COORD_DATA.token || token === 'dev';
-
-  if (!valid) {
-    document.getElementById('invalidScreen').style.display = 'flex';
+  // modo dev — carrega dados simulados
+  if (!token || token === 'dev') {
+    carregarDadosSimulados(COORD_DATA);
     return;
   }
 
+  // valida token real no Apps Script
+  try {
+    const resp = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'validarCoordenador', token })
+    });
+    const data = await resp.json();
+
+    if (!data.ok) {
+      document.getElementById('invalidScreen').style.display = 'flex';
+      return;
+    }
+
+    // busca projetos e inscrições do coordenador
+    const editalResp = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'getEdital' })
+    });
+    const editalData = await editalResp.json();
+    const todosProjetos = (editalData.edital && editalData.edital.projetos) || [];
+
+    // filtra apenas os projetos do coordenador
+    const projIds = data.projIds || [];
+    const meusProjetos = todosProjetos
+      .filter(p => projIds.includes(p.id))
+      .map(p => ({ ...p, segmento: p.seg, candidatos: [] }));
+
+    // busca inscrições para cada projeto
+    for (const p of meusProjetos) {
+      const inscResp = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'getInscricoes', projId: p.id })
+      });
+      const inscData = await inscResp.json();
+      p.candidatos = (inscData.inscricoes || []).map((i, idx) => ({
+        id:         idx + 1,
+        nome:       i.nome       || '',
+        email:      i.email      || '',
+        curso:      i.curso      || '',
+        semestre:   i.semestre   || '',
+        bolsaPleit: '8h',
+        driveUrl:   '#',
+        status:     'pendente',
+        nota: '', just: '', pos: null, bolsaAtrib: ''
+      }));
+    }
+
+    const coordData = {
+      nome:     data.nome,
+      email:    data.email,
+      token:    token,
+      projetos: meusProjetos.length ? meusProjetos : COORD_DATA.projetos
+    };
+
+    carregarDadosSimulados(coordData);
+
+  } catch(err) {
+    console.error('Erro ao validar token:', err);
+    // fallback para dados simulados em caso de erro de rede
+    carregarDadosSimulados(COORD_DATA);
+  }
+})();
+
+function carregarDadosSimulados(dados) {
   document.getElementById('appScreen').style.display = 'block';
 
-  // preenche dados do coordenador
-  const nome = COORD_DATA.nome;
-  document.getElementById('coordNome').textContent = nome;
-  document.getElementById('coordAvatar').textContent = nome[0].toUpperCase();
-  document.getElementById('ata_coord').value = nome;
+  // atualiza referência global
+  COORD_DATA.nome     = dados.nome;
+  COORD_DATA.email    = dados.email;
+  COORD_DATA.projetos = dados.projetos;
 
-  // popula select de projetos
+  const nome = dados.nome;
+  document.getElementById('coordNome').textContent    = nome;
+  document.getElementById('coordAvatar').textContent  = nome[0].toUpperCase();
+  document.getElementById('ata_coord').value          = nome;
+
   const sel = document.getElementById('projetoSelect');
-  COORD_DATA.projetos.forEach(p => {
+  sel.innerHTML = '';
+  dados.projetos.forEach(p => {
     const opt = document.createElement('option');
     opt.value = p.id;
-    opt.textContent = `${p.nome} (${p.segmento})`;
+    opt.textContent = `${p.nome} (${p.segmento || p.seg})`;
     sel.appendChild(opt);
   });
 
@@ -865,7 +929,7 @@ const assiduidade = {}; // { projId_candId_mes: bool }
   renderCriteriosContainer();
   renderResumoField();
   renderAgendamento();
-})();
+}
 
 /* ══ TROCA DE PROJETO ══ */
 function onProjetoChange() {
@@ -1404,4 +1468,4 @@ function onProjetoChange() {
 /* ══ TOAST ══ */
 function toast(msg, type='success') {
   const wrap = document.getElementById('toastWrap');
-  const el 
+  const el
