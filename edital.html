@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Edital — IFRS Rio Grande Bolsistas 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:          #F4F2ED;
+      --surface:     #FFFFFF;
+      --surface2:    #ECEAE3;
+      --border:      #DEDAD0;
+      --verde:       #1D5C3A;
+      --verde-vivo:  #27A85F;
+      --verde-pale:  #E8F5EE;
+      --text:        #1A1916;
+      --text-dim:    #5C5A52;
+      --text-muted:  #9E9B90;
+      --amarelo:     #C97D10;
+      --amarelo-pale:#FEF3E2;
+      --radius:      16px;
+      --radius-sm:   10px;
+      --shadow:      0 2px 16px rgba(0,0,0,.07);
+      --shadow-md:   0 8px 40px rgba(0,0,0,.10);
+    }
+    html, body { min-height:100vh; font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); }
+
+    /* ── STEPPER TOPO ── */
+    .stepper-bar {
+      background:var(--surface); border-bottom:1px solid var(--border);
+      padding:.9rem 2rem; position:sticky; top:0; z-index:40;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .stepper-brand {
+      display:flex; align-items:center; gap:.65rem;
+    }
+    .brand-dot {
+      width:8px; height:8px; border-radius:50%;
+      background:var(--verde-vivo); box-shadow:0 0 8px var(--verde-vivo);
+      animation:pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+    .brand-name { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; color:var(--verde); }
+
+    .steps { display:flex; align-items:center; gap:0; }
+    .step {
+      display:flex; align-items:center; gap:.5rem;
+      padding:.35rem .7rem; border-radius:100px;
+      font-size:.75rem; font-weight:700; color:var(--text-muted);
+      transition:all .2s;
+    }
+    .step.active { background:var(--verde-pale); color:var(--verde); }
+    .step.done   { color:var(--verde-vivo); }
+    .step-num {
+      width:22px; height:22px; border-radius:50%; border:2px solid currentColor;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.68rem; font-weight:800; flex-shrink:0;
+    }
+    .step.done .step-num { background:var(--verde-vivo); border-color:var(--verde-vivo); color:#fff; }
+    .step.done .step-num::after { content:'✓'; }
+    .step.done .step-label { display:none; }
+    .step-sep { width:24px; height:1px; background:var(--border); flex-shrink:0; }
+
+    .stepper-user {
+      display:flex; align-items:center; gap:.5rem;
+      font-size:.8rem; color:var(--text-dim);
+    }
+    .user-dot {
+      width:28px; height:28px; border-radius:50%;
+      background:var(--verde); color:#fff;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.75rem; font-weight:800;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background:var(--verde);
+      padding:3rem 2rem 2.5rem;
+      position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:'';
+      position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 70% 80% at 100% 110%, rgba(39,168,95,.3), transparent 55%),
+        radial-gradient(ellipse 40% 60% at -5% -10%, rgba(39,168,95,.15), transparent 50%);
+      pointer-events:none;
+    }
+    .hero-grid {
+      position:absolute; inset:0; opacity:.05; pointer-events:none;
+    }
+    .hero-inner {
+      max-width:860px; margin:0 auto; position:relative; z-index:1;
+      display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; flex-wrap:wrap;
+    }
+    .hero-tag {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+      border-radius:100px; padding:.3rem .85rem;
+      font-size:.7rem; font-weight:700; letter-spacing:.1em;
+      text-transform:uppercase; color:rgba(255,255,255,.8);
+      margin-bottom:1rem;
+    }
+    .hero h1 {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(1.6rem,3vw,2.4rem);
+      font-weight:700; line-height:1.2; color:#fff;
+      margin-bottom:.75rem;
+    }
+    .hero h1 em { font-style:italic; color:rgba(255,255,255,.75); }
+    .hero-meta {
+      display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.5rem;
+    }
+    .hero-chip {
+      display:inline-flex; align-items:center; gap:.4rem;
+      background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15);
+      border-radius:8px; padding:.3rem .75rem;
+      font-size:.75rem; color:rgba(255,255,255,.75); font-weight:600;
+    }
+    .hero-right {
+      text-align:right; flex-shrink:0;
+    }
+    .hero-num {
+      font-family:'DM Mono',monospace;
+      font-size:2.8rem; font-weight:500; color:rgba(255,255,255,.2);
+      line-height:1;
+    }
+    .hero-inscricoes {
+      font-size:.78rem; color:rgba(255,255,255,.5); margin-top:.3rem;
+    }
+
+    /* ── CONTEÚDO ── */
+    .content-wrap {
+      max-width:860px; margin:0 auto; padding:2rem;
+    }
+
+    /* instrução de leitura */
+    .read-notice {
+      display:flex; align-items:flex-start; gap:.85rem;
+      background:var(--amarelo-pale); border:1px solid rgba(201,125,16,.2);
+      border-left:4px solid var(--amarelo);
+      border-radius:var(--radius-sm); padding:1rem 1.25rem;
+      margin-bottom:1.5rem;
+    }
+    .read-notice-icon { font-size:1.1rem; flex-shrink:0; margin-top:.05rem; }
+    .read-notice p { font-size:.85rem; color:var(--amarelo); line-height:1.55; font-weight:600; }
+    .read-notice span { font-weight:400; color:#8a5a0a; }
+
+    /* PDF viewer */
+    .pdf-wrap {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); overflow:hidden;
+      box-shadow:var(--shadow-md); margin-bottom:1.5rem;
+      position:relative;
+    }
+    .pdf-toolbar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:.75rem 1.25rem; background:var(--surface2);
+      border-bottom:1px solid var(--border);
+    }
+    .pdf-title { font-size:.82rem; font-weight:700; color:var(--text-dim); display:flex; align-items:center; gap:.5rem; }
+    .pdf-actions { display:flex; gap:.5rem; }
+    .btn-pdf {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.4rem .85rem; border-radius:var(--radius-sm);
+      font-family:'Nunito',sans-serif; font-size:.78rem; font-weight:700;
+      cursor:pointer; transition:all .15s; border:1px solid var(--border);
+      background:var(--surface); color:var(--text-dim); text-decoration:none;
+    }
+    .btn-pdf:hover { background:var(--bg); color:var(--text); }
+
+    .pdf-frame-wrap {
+      width:100%; height:70vh; min-height:480px; position:relative;
+      background:#525659;
+    }
+    .pdf-frame-wrap iframe {
+      width:100%; height:100%; border:none; display:block;
+    }
+    /* fallback quando iframe não carrega */
+    .pdf-fallback {
+      display:none; flex-direction:column; align-items:center; justify-content:center;
+      height:100%; gap:1rem; padding:2rem; text-align:center;
+    }
+    .pdf-fallback .ico { font-size:3rem; }
+    .pdf-fallback p { font-size:.88rem; color:rgba(255,255,255,.6); }
+
+    /* scroll tracker */
+    .scroll-track {
+      height:4px; background:var(--border);
+      position:relative; overflow:hidden;
+    }
+    .scroll-fill {
+      height:100%; background:var(--verde-vivo);
+      width:0%; transition:width .3s;
+    }
+
+    /* ciência */
+    .ciencia-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.75rem;
+      box-shadow:var(--shadow); margin-bottom:1.5rem;
+    }
+    .ciencia-card h3 {
+      font-family:'Playfair Display',serif; font-size:1.1rem;
+      font-weight:700; margin-bottom:.5rem; color:var(--text);
+    }
+    .ciencia-card p {
+      font-size:.87rem; color:var(--text-dim); line-height:1.65; margin-bottom:1.25rem;
+    }
+
+    .ciencia-checks { display:flex; flex-direction:column; gap:.75rem; margin-bottom:1.5rem; }
+    .check-item {
+      display:flex; align-items:flex-start; gap:.85rem;
+      padding:.85rem 1rem; border-radius:var(--radius-sm);
+      border:1.5px solid var(--border); cursor:pointer;
+      transition:all .15s; user-select:none;
+    }
+    .check-item:hover { border-color:var(--verde); background:var(--verde-pale); }
+    .check-item.checked { border-color:var(--verde-vivo); background:var(--verde-pale); }
+    .check-box-round {
+      width:22px; height:22px; border-radius:6px; flex-shrink:0;
+      border:2px solid var(--border); background:var(--bg);
+      display:flex; align-items:center; justify-content:center;
+      transition:all .15s; margin-top:.05rem;
+    }
+    .check-item.checked .check-box-round {
+      background:var(--verde-vivo); border-color:var(--verde-vivo);
+    }
+    .check-item.checked .check-box-round::after { content:'✓'; color:#fff; font-size:.72rem; font-weight:900; }
+    .check-text { font-size:.87rem; line-height:1.5; color:var(--text-dim); }
+    .check-item.checked .check-text { color:var(--text); font-weight:600; }
+
+    /* botão avançar */
+    .btn-avancar {
+      width:100%; padding:1rem;
+      border:none; border-radius:var(--radius-sm);
+      background:var(--verde); color:#fff;
+      font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700;
+      cursor:pointer; letter-spacing:.01em;
+      transition:all .2s; box-shadow:0 4px 20px rgba(29,92,58,.25);
+      display:flex; align-items:center; justify-content:center; gap:.6rem;
+      position:relative; overflow:hidden;
+    }
+    .btn-avancar::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg,rgba(255,255,255,.08),transparent);
+      pointer-events:none;
+    }
+    .btn-avancar:hover:not(:disabled) { background:#155230; transform:translateY(-1px); box-shadow:0 6px 28px rgba(29,92,58,.35); }
+    .btn-avancar:disabled { background:var(--border); color:var(--text-muted); cursor:not-allowed; box-shadow:none; transform:none; }
+    .btn-avancar .arrow { transition:transform .2s; }
+    .btn-avancar:hover:not(:disabled) .arrow { transform:translateX(4px); }
+
+    /* hint abaixo do botão */
+    .btn-hint {
+      text-align:center; font-size:.78rem; color:var(--text-muted);
+      margin-top:.75rem;
+    }
+    .btn-hint.show { color:var(--amarelo); font-weight:600; }
+
+    /* toast */
+    .toast-wrap { position:fixed; bottom:1.5rem; right:1.5rem; z-index:300; display:flex; flex-direction:column; gap:.5rem; }
+    .toast {
+      display:flex; align-items:center; gap:.75rem;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:.8rem 1.1rem;
+      font-size:.85rem; box-shadow:var(--shadow-md);
+      animation:slideIn .3s ease both; min-width:260px;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+    .toast.warn { border-left:3px solid var(--amarelo); }
+    .toast.ok   { border-left:3px solid var(--verde-vivo); }
+
+    @media(max-width:600px) {
+      .steps .step-label { display:none; }
+      .hero-right { display:none; }
+      .stepper-bar { padding:.75rem 1rem; }
+      .content-wrap { padding:1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── STEPPER ── -->
+<header class="stepper-bar">
+  <div class="stepper-brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">IFRS Rio Grande</span>
+  </div>
+
+  <div class="steps">
+    <div class="step done">
+      <div class="step-num"></div>
+      <span class="step-label">Acesso</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step active">
+      <div class="step-num">2</div>
+      <span class="step-label">Edital</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <span class="step-label">Dados</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <span class="step-label">Projetos</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <span class="step-label">Documentos</span>
+    </div>
+    <div class="step-sep"></div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <span class="step-label">Confirmação</span>
+    </div>
+  </div>
+
+  <div class="stepper-user">
+    <div class="user-dot" id="userDot">?</div>
+    <span id="userEmailDisplay">—</span>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <svg class="hero-grid" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><pattern id="hg" x="0" y="0" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M50 0L0 0 0 50" fill="none" stroke="#fff" stroke-width=".4"/>
+    </pattern></defs>
+    <rect width="800" height="200" fill="url(#hg)"/>
+  </svg>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Leitura obrigatória
+      </div>
+      <h1>Edital Conjunto<br><em>Nº 06/2026</em></h1>
+      <div class="hero-meta">
+        <div class="hero-chip">📅 Inscrições: 11/03 a 16/03/2026</div>
+        <div class="hero-chip">🎓 Campus Rio Grande</div>
+        <div class="hero-chip" id="heroSegmentos">Ensino · Pesquisa · Extensão · Indissociáveis</div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-num">06</div>
+      <div class="hero-inscricoes">Edital conjunto<br>2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONTEÚDO ── -->
+<div class="content-wrap">
+
+  <div class="read-notice">
+    <div class="read-notice-icon">📌</div>
+    <p>Leia o edital na íntegra antes de prosseguir. <span>Ao avançar, você declara ter lido e compreendido todas as regras, prazos e requisitos do processo seletivo.</span></p>
+  </div>
+
+  <!-- PDF viewer -->
+  <div class="pdf-wrap">
+    <div class="pdf-toolbar">
+      <div class="pdf-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Edital-Conjunto-2026-1.pdf
+      </div>
+      <div class="pdf-actions">
+        <a id="btnDownload" href="#" download class="btn-pdf" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Baixar PDF
+        </a>
+        <a id="btnNewTab" href="#" target="_blank" class="btn-pdf">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Abrir em nova aba
+        </a>
+      </div>
+    </div>
+
+    <!-- barra de progresso de scroll do iframe (decorativa) -->
+    <div class="scroll-track"><div class="scroll-fill" id="scrollFill"></div></div>
+
+    <div class="pdf-frame-wrap">
+      <iframe
+        id="pdfIframe"
+        src=""
+        title="Edital Conjunto Nº 06/2026"
+        allowfullscreen
+      ></iframe>
+      <!-- fallback se iframe não carregar -->
+      <div class="pdf-fallback" id="pdfFallback">
+        <div class="ico">📄</div>
+        <p style="color:rgba(255,255,255,.7);font-weight:600">Não foi possível exibir o PDF aqui.</p>
+        <p>Use o botão acima para abrir em nova aba.</p>
+        <a id="btnFallbackOpen" href="#" target="_blank" class="btn-pdf" style="margin-top:.5rem">Abrir PDF →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ciência -->
+  <div class="ciencia-card">
+    <h3>Declaração de Ciência</h3>
+    <p>Confirme os itens abaixo para prosseguir com sua inscrição. Todas as afirmações precisam ser marcadas.</p>
+
+    <div class="ciencia-checks">
+      <div class="check-item" onclick="toggleCheck(this)" data-id="c1">
+        <div class="check-box-round"></div>
+        <span class="check-text">Li e compreendi o Edital Conjunto Nº 06/2026 na íntegra, incluindo prazos, requisitos e obrigações dos bolsistas.</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)" data-id="c2">
+        <div class="check-box-round"></div>
+        <span class="check-text">Estou ciente de que posso me candidatar a no máximo <strong>3 projetos</strong> e, se aprovado em mais de um, poderei receber apenas <strong>1 bolsa</strong>.</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)" data-id="c3">
+        <div class="check-box-round"></div>
+        <span class="check-text">Declaro que não possuo parentesco até o terceiro grau com o coordenador dos projetos aos quais pretendo me candidatar.</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)" data-id="c4">
+        <div class="check-box-round"></div>
+        <span class="check-text">Estou ciente de que informações inverídicas prestadas nesta inscrição resultarão em desclassificação a qualquer tempo.</span>
+      </div>
+    </div>
+
+    <button class="btn-avancar" id="btnAvancar" disabled onclick="avancar()">
+      Continuar para Dados Pessoais
+      <span class="arrow">→</span>
+    </button>
+    <p class="btn-hint" id="btnHint">Marque todas as declarações acima para continuar</p>
+  </div>
+
+</div><!-- /content-wrap -->
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   CONFIGURAÇÃO
+   PDF_URL: URL do PDF publicado — vem do admin (Sheets/localStorage)
+   Em produção, buscar de: localStorage.getItem('edital_publicado') → .pdfUrl
+══════════════════════════════════════════════════ */
+
+// Tenta carregar da config publicada pelo admin
+let editalConfig = {};
+try { editalConfig = JSON.parse(localStorage.getItem('edital_publicado') || '{}'); } catch(e){}
+
+const PDF_URL = editalConfig.pdfUrl || 'Retificado-em-12_03_Edital-Conjunto-2026-1.pdf';
+// ↑ Em produção: admin faz upload e salva a URL no Sheets.
+//   O candidato carrega essa URL dinamicamente.
+
+/* ── guard: redireciona se não logado ── */
+const userEmail = sessionStorage.getItem('user_email');
+if (!userEmail) location.href = 'login.html';
+
+/* ── preenche header ── */
+document.getElementById('userEmailDisplay').textContent = userEmail || '—';
+const initial = (sessionStorage.getItem('user_name') || userEmail || '?')[0].toUpperCase();
+document.getElementById('userDot').textContent = initial;
+
+/* ── configura PDF ── */
+const iframe   = document.getElementById('pdfIframe');
+const fallback = document.getElementById('pdfFallback');
+
+function loadPdf() {
+  // Tenta embed nativo; se falhar, mostra fallback
+  iframe.src = PDF_URL;
+  iframe.onerror = showFallback;
+  // Timeout: se não carregar em 5s, mostra fallback
+  const t = setTimeout(showFallback, 8000);
+  iframe.onload = () => { clearTimeout(t); startScrollSim(); };
+}
+
+function showFallback() {
+  iframe.style.display = 'none';
+  fallback.style.display = 'flex';
+  document.getElementById('btnFallbackOpen').href = PDF_URL;
+}
+
+// links de download / nova aba
+document.getElementById('btnDownload').href = PDF_URL;
+document.getElementById('btnNewTab').href   = PDF_URL;
+
+loadPdf();
+
+/* ── simula progresso de scroll no iframe (não temos acesso real ao scroll interno) ── */
+function startScrollSim() {
+  // Progresso visual decorativo baseado em tempo (30s = 100%)
+  let pct = 0;
+  const fill = document.getElementById('scrollFill');
+  const iv = setInterval(() => {
+    pct = Math.min(pct + 0.5, 95);
+    fill.style.width = pct + '%';
+    if (pct >= 95) clearInterval(iv);
+  }, 150);
+}
+
+/* ── checkboxes de ciência ── */
+const TOTAL_CHECKS = 4;
+let checked = new Set();
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  const id = el.dataset.id;
+  if (el.classList.contains('checked')) checked.add(id);
+  else checked.delete(id);
+  updateBtn();
+}
+
+function updateBtn() {
+  const allDone = checked.size === TOTAL_CHECKS;
+  const btn  = document.getElementById('btnAvancar');
+  const hint = document.getElementById('btnHint');
+  btn.disabled = !allDone;
+  if (allDone) {
+    hint.textContent = '✓ Tudo certo! Clique para continuar.';
+    hint.className = 'btn-hint show';
+    // completa a barra de progresso
+    document.getElementById('scrollFill').style.width = '100%';
+  } else {
+    const left = TOTAL_CHECKS - checked.size;
+    hint.textContent = `Marque mais ${left} declaraç${left===1?'ão':'ões'} para continuar`;
+    hint.className = 'btn-hint';
+  }
+}
+
+/* ── avançar ── */
+function avancar() {
+  if (checked.size < TOTAL_CHECKS) {
+    toast('Marque todas as declarações antes de continuar.', 'warn');
+    return;
+  }
+  // salva timestamp de ciência
+  sessionStorage.setItem('ciencia_edital', JSON.stringify({
+    timestamp: new Date().toISOString(),
+    editalNumero: editalConfig.numero || '06',
+    editalAno:    editalConfig.ano    || '2026',
+  }));
+  window.location.href = 'dados.html';
+}
+
+/* ── toast ── */
+function toast(msg, type='ok') {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='warn'?'⚠️':'✅'}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+</script>
+</body>
+</html>

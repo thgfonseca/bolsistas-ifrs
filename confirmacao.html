@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inscrição Confirmada — IFRS Bolsistas 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:          #F4F2ED;
+      --surface:     #FFFFFF;
+      --surface2:    #ECEAE3;
+      --border:      #DEDAD0;
+      --verde:       #1D5C3A;
+      --verde-vivo:  #27A85F;
+      --verde-pale:  #E8F5EE;
+      --text:        #1A1916;
+      --text-dim:    #5C5A52;
+      --text-muted:  #9E9B90;
+      --amarelo:     #C97D10;
+      --radius:      16px;
+      --radius-sm:   10px;
+      --shadow:      0 2px 16px rgba(0,0,0,.07);
+      --shadow-md:   0 8px 40px rgba(0,0,0,.12);
+    }
+    html, body { min-height:100vh; font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); }
+
+    /* topbar simples */
+    .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:.9rem 2rem; display:flex; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:.65rem; }
+    .brand-dot { width:8px; height:8px; border-radius:50%; background:var(--verde-vivo); }
+    .brand-name { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; color:var(--verde); }
+    .steps-done { font-size:.78rem; color:var(--verde-vivo); font-weight:700; }
+
+    /* content */
+    .content-wrap { max-width:680px; margin:0 auto; padding:3rem 2rem; }
+
+    /* hero confirmação */
+    .confirm-hero {
+      text-align:center; margin-bottom:2.5rem;
+      animation:fadeUp .6s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .confirm-icon {
+      width:80px; height:80px; border-radius:50%;
+      background:var(--verde-pale); border:3px solid var(--verde-vivo);
+      display:flex; align-items:center; justify-content:center;
+      font-size:2.2rem; margin:0 auto 1.25rem;
+      animation:pop .5s cubic-bezier(.22,.68,0,1.4) .2s both;
+    }
+    @keyframes pop { from{opacity:0;transform:scale(.5)} to{opacity:1;transform:scale(1)} }
+    .confirm-hero h1 { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--verde); margin-bottom:.5rem; }
+    .confirm-hero p { font-size:.95rem; color:var(--text-dim); line-height:1.65; max-width:480px; margin:0 auto; }
+
+    /* protocolo */
+    .protocolo-card {
+      background:var(--verde); border-radius:var(--radius); padding:1.5rem;
+      margin-bottom:1.5rem; text-align:center; box-shadow:var(--shadow-md);
+      animation:fadeUp .5s cubic-bezier(.22,.68,0,1.2) .15s both;
+    }
+    .protocolo-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.6); margin-bottom:.5rem; }
+    .protocolo-num { font-family:'DM Mono',monospace; font-size:1.8rem; font-weight:500; color:#fff; letter-spacing:.05em; }
+    .protocolo-data { font-size:.78rem; color:rgba(255,255,255,.55); margin-top:.3rem; }
+
+    /* resumo */
+    .resumo-card {
+      background:var(--surface); border:1.5px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow);
+      margin-bottom:1.25rem;
+      animation:fadeUp .5s cubic-bezier(.22,.68,0,1.2) .25s both;
+    }
+    .resumo-card h2 { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; margin-bottom:1rem; padding-bottom:.75rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:.5rem; }
+
+    .info-row { display:flex; justify-content:space-between; align-items:baseline; padding:.45rem 0; border-bottom:1px solid var(--border); font-size:.87rem; }
+    .info-row:last-child { border-bottom:none; }
+    .info-label { color:var(--text-muted); font-size:.8rem; }
+    .info-val   { color:var(--text); font-weight:600; text-align:right; }
+
+    /* projetos confirmados */
+    .proj-confirmed {
+      background:var(--verde-pale); border:1px solid rgba(29,92,58,.12);
+      border-radius:var(--radius-sm); padding:.85rem 1rem; margin-bottom:.65rem;
+    }
+    .proj-confirmed:last-child { margin-bottom:0; }
+    .proj-c-num { font-size:.7rem; font-weight:800; color:var(--verde-vivo); text-transform:uppercase; letter-spacing:.06em; margin-bottom:.2rem; }
+    .proj-c-nome { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; color:var(--verde); }
+    .proj-c-coord { font-size:.78rem; color:var(--text-muted); margin-top:.2rem; }
+    .proj-c-docs { margin-top:.6rem; display:flex; flex-wrap:wrap; gap:.4rem; }
+    .doc-pill {
+      display:inline-flex; align-items:center; gap:.3rem;
+      background:var(--surface); border:1px solid rgba(29,92,58,.15);
+      border-radius:6px; padding:.2rem .6rem; font-size:.72rem; font-weight:600; color:var(--verde);
+    }
+
+    /* próximas etapas */
+    .proximas-card {
+      background:var(--surface); border:1.5px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow);
+      margin-bottom:1.25rem;
+      animation:fadeUp .5s cubic-bezier(.22,.68,0,1.2) .35s both;
+    }
+    .proximas-card h2 { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; margin-bottom:1rem; padding-bottom:.75rem; border-bottom:1px solid var(--border); }
+    .etapa-row { display:flex; gap:.85rem; padding:.65rem 0; border-bottom:1px solid var(--border); }
+    .etapa-row:last-child { border-bottom:none; }
+    .etapa-data { font-family:'DM Mono',monospace; font-size:.75rem; color:var(--amarelo); font-weight:500; min-width:80px; padding-top:.1rem; }
+    .etapa-desc { font-size:.85rem; color:var(--text-dim); line-height:1.5; }
+    .etapa-desc strong { color:var(--text); }
+
+    /* ações */
+    .acoes { display:flex; gap:.85rem; flex-wrap:wrap; animation:fadeUp .5s cubic-bezier(.22,.68,0,1.2) .45s both; }
+    .btn { display:inline-flex; align-items:center; gap:.5rem; padding:.75rem 1.5rem; border-radius:var(--radius-sm); font-family:'Nunito',sans-serif; font-size:.9rem; font-weight:700; cursor:pointer; transition:all .15s; border:1.5px solid transparent; text-decoration:none; }
+    .btn-primary { background:var(--verde); color:#fff; border-color:var(--verde); box-shadow:0 4px 16px rgba(29,92,58,.2); }
+    .btn-primary:hover { background:#155230; }
+    .btn-ghost { background:var(--surface); color:var(--text-dim); border-color:var(--border); }
+    .btn-ghost:hover { background:var(--surface2); color:var(--text); }
+
+    @media(max-width:600px) {
+      .content-wrap { padding:1.5rem 1rem; }
+      .acoes { flex-direction:column; }
+      .acoes .btn { justify-content:center; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">IFRS Rio Grande</span>
+  </div>
+  <span class="steps-done">✓ Inscrição concluída</span>
+</header>
+
+<div class="content-wrap">
+
+  <!-- hero -->
+  <div class="confirm-hero">
+    <div class="confirm-icon">🎉</div>
+    <h1>Inscrição realizada!</h1>
+    <p>Sua inscrição foi registrada com sucesso. Guarde o número de protocolo abaixo — você precisará dele para acompanhar o processo seletivo.</p>
+  </div>
+
+  <!-- protocolo -->
+  <div class="protocolo-card">
+    <div class="protocolo-label">Número de Protocolo</div>
+    <div class="protocolo-num" id="protocoloNum">—</div>
+    <div class="protocolo-data" id="protocoloData">—</div>
+  </div>
+
+  <!-- resumo dados -->
+  <div class="resumo-card">
+    <h2>👤 Seus dados</h2>
+    <div class="info-row"><span class="info-label">Nome</span><span class="info-val" id="rNome">—</span></div>
+    <div class="info-row"><span class="info-label">E-mail</span><span class="info-val" id="rEmail">—</span></div>
+    <div class="info-row"><span class="info-label">Matrícula</span><span class="info-val" id="rMatricula">—</span></div>
+    <div class="info-row"><span class="info-label">Curso</span><span class="info-val" id="rCurso">—</span></div>
+    <div class="info-row"><span class="info-label">Semestre</span><span class="info-val" id="rSemestre">—</span></div>
+  </div>
+
+  <!-- projetos confirmados -->
+  <div class="resumo-card">
+    <h2>📂 Projetos selecionados</h2>
+    <div id="projetosConfirmados"></div>
+  </div>
+
+  <!-- próximas etapas -->
+  <div class="proximas-card">
+    <h2>📅 Próximas etapas</h2>
+    <div id="proximasEtapas"></div>
+  </div>
+
+  <!-- ações -->
+  <div class="acoes">
+    <button class="btn btn-primary" onclick="imprimirComprovante()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Imprimir comprovante
+    </button>
+    <button class="btn btn-ghost" onclick="novaInscricao()">
+      Voltar ao início
+    </button>
+  </div>
+
+</div>
+
+<script>
+/* guard */
+const userEmail = sessionStorage.getItem('user_email');
+if (!userEmail) location.href = 'login.html';
+
+/* dados */
+const dados   = JSON.parse(sessionStorage.getItem('dados_pessoais') || '{}');
+const idsSel  = JSON.parse(sessionStorage.getItem('projetos_selecionados') || '[]');
+const uploads = JSON.parse(sessionStorage.getItem('uploads_resumo') || '{}');
+
+let editalData = {};
+try { editalData = JSON.parse(localStorage.getItem('edital_publicado') || '{}'); } catch(e) {}
+
+const SEG_LABEL = { ensino:'Ensino', pesquisa:'Pesquisa', extensao:'Extensão', indissociaveis:'Indissociáveis' };
+const PROJETOS_ALL = editalData.projetos && editalData.projetos.length ? editalData.projetos : [
+  { id:1, nome:'Monitoria de Cálculo I', seg:'ensino', coord:'Prof. Ana Lima', email:'ana.lima@riogrande.ifrs.edu.br' },
+  { id:2, nome:'Iniciação Científica em IA', seg:'pesquisa', coord:'Prof. Bruno Melo', email:'bruno.melo@riogrande.ifrs.edu.br' },
+  { id:3, nome:'Extensão Comunitária Digital', seg:'extensao', coord:'Profa. Carla Souza', email:'carla.souza@riogrande.ifrs.edu.br' },
+  { id:4, nome:'Sustentabilidade: Ensino, Pesquisa e Extensão', seg:'indissociaveis', coord:'Prof. Diego Paz', email:'diego.paz@riogrande.ifrs.edu.br' },
+  { id:5, nome:'Monitoria de Física Geral', seg:'ensino', coord:'Prof. Eduardo Lins', email:'e.lins@riogrande.ifrs.edu.br' },
+  { id:6, nome:'Pesquisa em Energias Renováveis', seg:'pesquisa', coord:'Profa. Fernanda Costa', email:'f.costa@riogrande.ifrs.edu.br' },
+];
+
+/* ── PROTOCOLO ── */
+const protocolo = 'RG2026-' + Date.now().toString(36).toUpperCase().slice(-6);
+const agora     = new Date();
+const dataFmt   = agora.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}) + ' às ' + agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+
+document.getElementById('protocoloNum').textContent  = protocolo;
+document.getElementById('protocoloData').textContent = 'Registrado em ' + dataFmt;
+
+/* ── DADOS ── */
+document.getElementById('rNome').textContent     = dados.nome     || userEmail;
+document.getElementById('rEmail').textContent    = dados.email    || userEmail;
+document.getElementById('rMatricula').textContent= dados.matricula|| '—';
+document.getElementById('rCurso').textContent    = dados.curso    || '—';
+document.getElementById('rSemestre').textContent = (dados.semestre || '—') + ' — ' + (dados.ano_letivo || '');
+
+/* ── PROJETOS ── */
+const projetosSel = PROJETOS_ALL.filter(p => idsSel.includes(p.id));
+document.getElementById('projetosConfirmados').innerHTML = projetosSel.map((p, i) => {
+  const docs = (uploads[p.id] || []).filter(d => d.url);
+  const docsHtml = docs.map(d => `<span class="doc-pill">📎 ${d.label}</span>`).join('');
+  return `
+  <div class="proj-confirmed">
+    <div class="proj-c-num">Opção ${i+1}</div>
+    <div class="proj-c-nome">${p.nome}</div>
+    <div class="proj-c-coord">${SEG_LABEL[p.seg]||p.seg} · ${p.coord}</div>
+    ${docs.length ? `<div class="proj-c-docs">${docsHtml}</div>` : ''}
+  </div>`;
+}).join('');
+
+/* ── PRÓXIMAS ETAPAS ── */
+let crono = editalData.cronograma || [];
+// filtra etapas futuras a partir de hoje
+const hoje = new Date().toISOString().split('T')[0];
+const proximas = crono.filter(c => c.data >= hoje).slice(0, 5);
+
+if (!proximas.length) {
+  // fallback hardcoded
+  proximas.push(
+    { data:'2026-03-18', label:'Publicação da lista de candidatos inscritos', resp:'Direção' },
+    { data:'2026-03-19', label:'Período para seleção dos bolsistas', resp:'Coordenadores' },
+    { data:'2026-03-26', label:'Divulgação do resultado preliminar', resp:'Direção' },
+    { data:'2026-04-02', label:'Divulgação do resultado final', resp:'Direção' },
+    { data:'2026-04-06', label:'Início das atividades dos bolsistas', resp:'Bolsistas' },
+  );
+}
+
+document.getElementById('proximasEtapas').innerHTML = proximas.map(e => {
+  const d = new Date(e.data + 'T12:00:00');
+  const fmt = d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.','');
+  return `
+  <div class="etapa-row">
+    <div class="etapa-data">${fmt}</div>
+    <div class="etapa-desc"><strong>${e.label}</strong><br>${e.resp}</div>
+  </div>`;
+}).join('');
+
+/* ── SALVA inscrição na sessionStorage (depois vai pro Apps Script) ── */
+const inscricao = {
+  protocolo, timestamp: agora.toISOString(),
+  dados, projetos: idsSel, uploads,
+  editalNumero: editalData.numero || '06',
+  editalAno:    editalData.ano    || '2026',
+};
+sessionStorage.setItem('inscricao_finalizada', JSON.stringify(inscricao));
+
+/* Em produção: POST ao Apps Script
+fetch(APPS_SCRIPT_URL, {
+  method: 'POST',
+  body: JSON.stringify({ action:'registrarInscricao', ...inscricao })
+});
+*/
+
+/* ── AÇÕES ── */
+function imprimirComprovante() { window.print(); }
+
+function novaInscricao() {
+  ['ciencia_edital','dados_pessoais','projetos_selecionados','uploads_resumo','inscricao_finalizada']
+    .forEach(k => sessionStorage.removeItem(k));
+  location.href = 'login.html';
+}
+</script>
+</body>
+</html>

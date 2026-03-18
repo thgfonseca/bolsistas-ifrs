@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Documentos — IFRS Bolsistas 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:          #F4F2ED;
+      --surface:     #FFFFFF;
+      --surface2:    #ECEAE3;
+      --border:      #DEDAD0;
+      --verde:       #1D5C3A;
+      --verde-vivo:  #27A85F;
+      --verde-pale:  #E8F5EE;
+      --text:        #1A1916;
+      --text-dim:    #5C5A52;
+      --text-muted:  #9E9B90;
+      --vermelho:    #C0392B;
+      --verm-pale:   #FDEAEA;
+      --azul:        #2060B0;
+      --azul-pale:   #EBF2FD;
+      --amarelo:     #C97D10;
+      --amarelo-pale:#FEF3E2;
+      --radius:      16px;
+      --radius-sm:   10px;
+      --shadow:      0 2px 16px rgba(0,0,0,.07);
+      --shadow-md:   0 8px 32px rgba(0,0,0,.10);
+    }
+    html, body { min-height:100vh; font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); }
+
+    /* stepper */
+    .stepper-bar { background:var(--surface); border-bottom:1px solid var(--border); padding:.9rem 2rem; position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; }
+    .stepper-brand { display:flex; align-items:center; gap:.65rem; }
+    .brand-dot { width:8px; height:8px; border-radius:50%; background:var(--verde-vivo); box-shadow:0 0 8px var(--verde-vivo); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+    .brand-name { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; color:var(--verde); }
+    .steps { display:flex; align-items:center; gap:0; }
+    .step { display:flex; align-items:center; gap:.5rem; padding:.35rem .7rem; border-radius:100px; font-size:.75rem; font-weight:700; color:var(--text-muted); }
+    .step.active { background:var(--verde-pale); color:var(--verde); }
+    .step.done   { color:var(--verde-vivo); }
+    .step-num { width:22px; height:22px; border-radius:50%; border:2px solid currentColor; display:flex; align-items:center; justify-content:center; font-size:.68rem; font-weight:800; flex-shrink:0; }
+    .step.done .step-num { background:var(--verde-vivo); border-color:var(--verde-vivo); color:#fff; }
+    .step.done .step-num::after { content:'✓'; }
+    .step.done .step-label { display:none; }
+    .step-sep { width:24px; height:1px; background:var(--border); flex-shrink:0; }
+    .stepper-user { display:flex; align-items:center; gap:.5rem; font-size:.8rem; color:var(--text-dim); }
+    .user-dot { width:28px; height:28px; border-radius:50%; background:var(--verde); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; }
+
+    /* content */
+    .content-wrap { max-width:780px; margin:0 auto; padding:2.5rem 2rem; }
+    .page-header { margin-bottom:2rem; }
+    .page-header .eyebrow { font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--verde-vivo); margin-bottom:.4rem; }
+    .page-header h1 { font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; line-height:1.2; color:var(--text); margin-bottom:.4rem; }
+    .page-header p { font-size:.88rem; color:var(--text-dim); line-height:1.55; }
+
+    /* aviso Drive */
+    .drive-notice {
+      display:flex; align-items:flex-start; gap:.85rem;
+      background:var(--azul-pale); border:1px solid rgba(32,96,176,.15);
+      border-left:4px solid var(--azul);
+      border-radius:var(--radius-sm); padding:1rem 1.25rem;
+      margin-bottom:2rem;
+    }
+    .drive-notice p { font-size:.85rem; color:var(--azul); line-height:1.55; }
+    .drive-notice p span { font-weight:400; color:#1a4a8a; }
+
+    /* card de projeto */
+    .proj-doc-card {
+      background:var(--surface); border:1.5px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem;
+      box-shadow:var(--shadow); margin-bottom:1.25rem;
+    }
+    .proj-doc-header {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px solid var(--border);
+    }
+    .proj-doc-info {}
+    .proj-doc-seg {
+      font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em;
+      color:var(--verde); margin-bottom:.3rem;
+    }
+    .proj-doc-nome { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--text); }
+    .proj-doc-coord { font-size:.78rem; color:var(--text-muted); margin-top:.2rem; }
+    .proj-status-badge {
+      display:inline-flex; align-items:center; gap:.35rem;
+      padding:.3rem .75rem; border-radius:100px; font-size:.72rem; font-weight:700;
+    }
+    .status-pendente { background:var(--amarelo-pale); color:var(--amarelo); }
+    .status-completo { background:var(--verde-pale); color:var(--verde); }
+
+    /* upload area */
+    .upload-list { display:flex; flex-direction:column; gap:.75rem; }
+    .upload-item {}
+    .upload-label {
+      font-size:.75rem; font-weight:700; color:var(--text-dim);
+      letter-spacing:.05em; text-transform:uppercase; margin-bottom:.4rem;
+      display:flex; align-items:center; gap:.4rem;
+    }
+    .upload-req { color:var(--vermelho); }
+    .upload-opt { color:var(--text-muted); font-weight:400; font-size:.7rem; }
+
+    .upload-zone {
+      border:2px dashed var(--border); border-radius:var(--radius-sm);
+      padding:1rem 1.25rem; cursor:pointer; transition:all .2s;
+      display:flex; align-items:center; gap:1rem;
+      background:var(--bg); position:relative; overflow:hidden;
+    }
+    .upload-zone:hover, .upload-zone.dragover { border-color:var(--verde); background:var(--verde-pale); }
+    .upload-zone.has-file { border-style:solid; border-color:var(--verde-vivo); background:var(--verde-pale); }
+    .upload-zone input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+    .upload-icon { font-size:1.5rem; flex-shrink:0; }
+    .upload-zone.has-file .upload-icon { font-size:1.2rem; }
+    .upload-text { flex:1; min-width:0; }
+    .upload-text .main { font-size:.87rem; font-weight:600; color:var(--text-dim); }
+    .upload-text .sub  { font-size:.75rem; color:var(--text-muted); margin-top:.1rem; }
+    .upload-zone.has-file .upload-text .main { color:var(--verde); }
+    .upload-remove {
+      background:none; border:none; color:var(--text-muted); cursor:pointer;
+      font-size:1.1rem; padding:.2rem; line-height:1; transition:color .15s; flex-shrink:0;
+    }
+    .upload-remove:hover { color:var(--vermelho); }
+
+    /* barra de progresso do upload */
+    .upload-progress { height:3px; background:var(--border); border-radius:100px; margin-top:.4rem; overflow:hidden; display:none; }
+    .upload-progress.show { display:block; }
+    .upload-progress-fill { height:100%; background:var(--verde-vivo); border-radius:100px; transition:width .3s; width:0%; }
+
+    /* nav btns */
+    .nav-btns { display:flex; justify-content:space-between; align-items:center; margin-top:2rem; gap:1rem; }
+    .btn { display:inline-flex; align-items:center; gap:.5rem; padding:.75rem 1.5rem; border-radius:var(--radius-sm); font-family:'Nunito',sans-serif; font-size:.92rem; font-weight:700; cursor:pointer; transition:all .15s; border:1.5px solid transparent; }
+    .btn-ghost { background:var(--surface); color:var(--text-dim); border-color:var(--border); }
+    .btn-ghost:hover { background:var(--surface2); color:var(--text); }
+    .btn-primary { background:var(--verde); color:#fff; border-color:var(--verde); box-shadow:0 4px 16px rgba(29,92,58,.2); flex:1; justify-content:center; font-family:'Playfair Display',serif; font-size:1rem; }
+    .btn-primary:hover:not(:disabled) { background:#155230; transform:translateY(-1px); }
+    .btn-primary:disabled { background:var(--border); color:var(--text-muted); border-color:var(--border); box-shadow:none; cursor:not-allowed; }
+
+    /* toast */
+    .toast-wrap { position:fixed; bottom:1.5rem; right:1.5rem; z-index:300; display:flex; flex-direction:column; gap:.5rem; }
+    .toast { display:flex; align-items:center; gap:.75rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:.8rem 1.1rem; font-size:.85rem; box-shadow:var(--shadow-md); animation:slideIn .3s ease both; min-width:260px; }
+    @keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+    .toast.warn  { border-left:3px solid var(--amarelo); }
+    .toast.ok    { border-left:3px solid var(--verde-vivo); }
+    .toast.error { border-left:3px solid var(--vermelho); }
+
+    /* loading overlay */
+    .loading-overlay { position:fixed; inset:0; background:rgba(244,242,237,.85); backdrop-filter:blur(4px); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:500; display:none; }
+    .loading-overlay.show { display:flex; }
+    .spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--verde); border-radius:50%; animation:spin .8s linear infinite; margin-bottom:1rem; }
+    @keyframes spin { to{ transform:rotate(360deg); } }
+    .loading-overlay p { font-size:.9rem; color:var(--text-dim); font-weight:600; }
+
+    @media(max-width:600px) {
+      .steps .step-label { display:none; }
+      .stepper-bar { padding:.75rem 1rem; }
+      .content-wrap { padding:1.25rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- STEPPER -->
+<header class="stepper-bar">
+  <div class="stepper-brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">IFRS Rio Grande</span>
+  </div>
+  <div class="steps">
+    <div class="step done"><div class="step-num"></div><span class="step-label">Acesso</span></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num"></div><span class="step-label">Edital</span></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num"></div><span class="step-label">Dados</span></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num"></div><span class="step-label">Projetos</span></div>
+    <div class="step-sep"></div>
+    <div class="step active"><div class="step-num">5</div><span class="step-label">Documentos</span></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num">6</div><span class="step-label">Confirmação</span></div>
+  </div>
+  <div class="stepper-user">
+    <div class="user-dot" id="userDot">?</div>
+    <span id="userEmailDisplay">—</span>
+  </div>
+</header>
+
+<div class="content-wrap">
+  <div class="page-header">
+    <div class="eyebrow">Passo 5 de 6</div>
+    <h1>Envio de documentos</h1>
+    <p>Envie os documentos solicitados para cada projeto. Arquivos aceitos: PDF, DOC, DOCX, imagens e vídeos.</p>
+  </div>
+
+  <div class="drive-notice">
+    <span style="font-size:1.2rem;flex-shrink:0">📁</span>
+    <p><strong>Seus arquivos serão salvos no Google Drive institucional</strong> e o link de acesso será compartilhado automaticamente com o coordenador do projeto. <span>Certifique-se de estar logado com seu e-mail @riogrande.ifrs.edu.br.</span></p>
+  </div>
+
+  <div id="docsContainer"></div>
+
+  <div class="nav-btns">
+    <button class="btn btn-ghost" onclick="history.back()">← Voltar</button>
+    <button class="btn btn-primary" id="btnAvancar" onclick="avancar()">
+      Finalizar inscrição →
+    </button>
+  </div>
+</div>
+
+<!-- loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p id="loadingMsg">Enviando documentos…</p>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ══ CONFIGURAÇÃO ══ */
+const APPS_SCRIPT_URL  = 'https://script.google.com/a/macros/riogrande.ifrs.edu.br/s/AKfycbwOZKRVvkNZWoh5MjuZLHDAse4UGJryQYfqtMYpaNU-LrYRmO1rb69E41BFLxc0glNKFw/exec';
+const DRIVE_FOLDER_ID  = '1lbPCKK-0Ep5TBWrByNE4KbItrA85Qt2m'; // pasta raiz no Drive
+
+/* guard */
+const userEmail = sessionStorage.getItem('user_email');
+if (!userEmail) location.href = 'login.html';
+if (!sessionStorage.getItem('ciencia_edital'))    location.href = 'edital.html';
+if (!sessionStorage.getItem('dados_pessoais'))    location.href = 'dados.html';
+if (!sessionStorage.getItem('projetos_selecionados')) location.href = 'projetos.html';
+
+document.getElementById('userEmailDisplay').textContent = userEmail;
+document.getElementById('userDot').textContent = (sessionStorage.getItem('user_name') || userEmail)[0].toUpperCase();
+
+/* dados */
+const idsSel = JSON.parse(sessionStorage.getItem('projetos_selecionados') || '[]');
+const dados  = JSON.parse(sessionStorage.getItem('dados_pessoais') || '{}');
+
+let editalData = {};
+try { editalData = JSON.parse(localStorage.getItem('edital_publicado') || '{}'); } catch(e) {}
+
+const SEG_LABEL = { ensino:'Ensino', pesquisa:'Pesquisa', extensao:'Extensão', indissociaveis:'Indissociáveis' };
+const PROJETOS_ALL = editalData.projetos && editalData.projetos.length ? editalData.projetos : [
+  { id:1, nome:'Monitoria de Cálculo I',  seg:'ensino', coord:'Prof. Ana Lima', email:'ana.lima@riogrande.ifrs.edu.br' },
+  { id:2, nome:'Iniciação Científica em IA', seg:'pesquisa', coord:'Prof. Bruno Melo', email:'bruno.melo@riogrande.ifrs.edu.br' },
+  { id:3, nome:'Extensão Comunitária Digital', seg:'extensao', coord:'Profa. Carla Souza', email:'carla.souza@riogrande.ifrs.edu.br' },
+  { id:4, nome:'Sustentabilidade: Ensino, Pesquisa e Extensão', seg:'indissociaveis', coord:'Prof. Diego Paz', email:'diego.paz@riogrande.ifrs.edu.br' },
+  { id:5, nome:'Monitoria de Física Geral', seg:'ensino', coord:'Prof. Eduardo Lins', email:'e.lins@riogrande.ifrs.edu.br' },
+  { id:6, nome:'Pesquisa em Energias Renováveis', seg:'pesquisa', coord:'Profa. Fernanda Costa', email:'f.costa@riogrande.ifrs.edu.br' },
+];
+
+const projetosSel = PROJETOS_ALL.filter(p => idsSel.includes(p.id));
+
+/* documentos por segmento */
+const DOCS_POR_SEG = {
+  ensino:        [{ id:'lattes', label:'Currículo Lattes', req:true }, { id:'carta', label:'Carta de Intenção', req:true }, { id:'historico', label:'Histórico Escolar', req:false }],
+  pesquisa:      [{ id:'lattes', label:'Currículo Lattes', req:true }, { id:'carta', label:'Carta de Intenção', req:true }, { id:'portfolio', label:'Portfólio / Trabalhos anteriores', req:false }],
+  extensao:      [{ id:'carta', label:'Carta de Intenção', req:true }, { id:'portfolio', label:'Portfólio', req:true }, { id:'lattes', label:'Currículo Lattes', req:false }],
+  indissociaveis:[{ id:'lattes', label:'Currículo Lattes', req:true }, { id:'carta', label:'Carta de Intenção', req:true }],
+};
+
+/* estado dos uploads: { projId_docId: { file, driveUrl } } */
+const uploads = {};
+
+/* ── RENDER ── */
+function render() {
+  const wrap = document.getElementById('docsContainer');
+  wrap.innerHTML = projetosSel.map(p => {
+    const docs = DOCS_POR_SEG[p.seg] || DOCS_POR_SEG['ensino'];
+    const allReqFilled = docs.filter(d=>d.req).every(d => uploads[`${p.id}_${d.id}`]?.driveUrl);
+    const statusHtml = allReqFilled
+      ? `<span class="proj-status-badge status-completo">✓ Completo</span>`
+      : `<span class="proj-status-badge status-pendente">⏳ Pendente</span>`;
+
+    const docsHtml = docs.map(d => {
+      const key = `${p.id}_${d.id}`;
+      const up  = uploads[key];
+      return `
+        <div class="upload-item">
+          <div class="upload-label">
+            ${d.label}
+            ${d.req ? '<span class="upload-req">*</span>' : '<span class="upload-opt">(opcional)</span>'}
+          </div>
+          <div class="upload-zone ${up?.driveUrl ? 'has-file' : ''}" id="zone-${key}"
+            ondragover="dragOver(event,'${key}')" ondragleave="dragLeave('${key}')"
+            ondrop="dropFile(event,'${key}',${p.id},'${d.id}')">
+            <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.mp4,.mov,.avi"
+              onchange="fileChosen(this,'${key}',${p.id},'${d.id}')"/>
+            <div class="upload-icon">${up?.driveUrl ? '✅' : '📎'}</div>
+            <div class="upload-text">
+              <div class="main">${up?.fileName || 'Clique ou arraste o arquivo aqui'}</div>
+              <div class="sub">${up?.driveUrl ? 'Arquivo enviado ao Drive' : 'PDF, DOC, DOCX, imagens, vídeos — máx. 50MB'}</div>
+            </div>
+            ${up?.driveUrl ? `<button class="upload-remove" onclick="removeFile('${key}',event)" title="Remover">×</button>` : ''}
+          </div>
+          <div class="upload-progress" id="prog-${key}">
+            <div class="upload-progress-fill" id="progfill-${key}"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+    <div class="proj-doc-card">
+      <div class="proj-doc-header">
+        <div class="proj-doc-info">
+          <div class="proj-doc-seg">${SEG_LABEL[p.seg]||p.seg}</div>
+          <div class="proj-doc-nome">${p.nome}</div>
+          <div class="proj-doc-coord">${p.coord} · ${p.email}</div>
+        </div>
+        ${statusHtml}
+      </div>
+      <div class="upload-list">${docsHtml}</div>
+    </div>`;
+  }).join('');
+
+  checkAvancar();
+}
+
+/* ── UPLOAD ── */
+function dragOver(e, key) { e.preventDefault(); document.getElementById('zone-'+key)?.classList.add('dragover'); }
+function dragLeave(key)    { document.getElementById('zone-'+key)?.classList.remove('dragover'); }
+
+function dropFile(e, key, projId, docId) {
+  e.preventDefault();
+  dragLeave(key);
+  const file = e.dataTransfer?.files?.[0];
+  if (file) processFile(file, key, projId, docId);
+}
+
+function fileChosen(input, key, projId, docId) {
+  const file = input.files?.[0];
+  if (file) processFile(file, key, projId, docId);
+}
+
+function processFile(file, key, projId, docId) {
+  if (file.size > 50 * 1024 * 1024) { toast('Arquivo muito grande. Máximo: 50MB.', 'error'); return; }
+
+  // simula upload + salva estado
+  uploads[key] = { file, fileName: file.name, driveUrl: null };
+
+  const prog     = document.getElementById('prog-'+key);
+  const progFill = document.getElementById('progfill-'+key);
+  if (prog) { prog.classList.add('show'); }
+
+  // Em produção: enviar para Apps Script via fetch (multipart/base64)
+  // Aqui simulamos o upload com progresso visual
+  let pct = 0;
+  const iv = setInterval(() => {
+    pct = Math.min(pct + Math.random() * 15 + 5, 100);
+    if (progFill) progFill.style.width = pct + '%';
+    if (pct >= 100) {
+      clearInterval(iv);
+      // simula URL do Drive retornada pelo Apps Script
+      uploads[key].driveUrl = `https://drive.google.com/file/d/SIMULATED_${key}/view`;
+      toast(`"${file.name}" enviado com sucesso!`, 'ok');
+      render();
+    }
+  }, 120);
+}
+
+function removeFile(key, e) {
+  e.stopPropagation();
+  delete uploads[key];
+  render();
+}
+
+function checkAvancar() {
+  // verifica se todos os docs obrigatórios de todos os projetos foram enviados
+  const allOk = projetosSel.every(p => {
+    const docs = DOCS_POR_SEG[p.seg] || DOCS_POR_SEG['ensino'];
+    return docs.filter(d=>d.req).every(d => uploads[`${p.id}_${d.id}`]?.driveUrl);
+  });
+  document.getElementById('btnAvancar').disabled = !allOk;
+}
+
+/* ── AVANÇAR ── */
+function avancar() {
+  // monta resumo dos uploads para a confirmação
+  const resumoUploads = {};
+  projetosSel.forEach(p => {
+    const docs = DOCS_POR_SEG[p.seg] || [];
+    resumoUploads[p.id] = docs.map(d => ({
+      label: d.label,
+      url:   uploads[`${p.id}_${d.id}`]?.driveUrl || null,
+      fileName: uploads[`${p.id}_${d.id}`]?.fileName || null,
+    }));
+  });
+  sessionStorage.setItem('uploads_resumo', JSON.stringify(resumoUploads));
+  window.location.href = 'confirmacao.html';
+}
+
+render();
+
+function toast(msg, type='ok') {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icons = { ok:'✅', warn:'⚠️', error:'❌' };
+  el.innerHTML = `<span>${icons[type]||''}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Painel do Coordenador | IFRS Rio Grande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Mulish:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:         #F7F6F2;
+      --surface:    #FFFFFF;
+      --surface2:   #F0EFE9;
+      --border:     #E4E2DA;
+      --border2:    #D0CEC4;
+      --verde:      #1A6B45;
+      --verde-vivo: #2ECC87;
+      --verde-pale: #EAF5EF;
+      --amarelo:    #E8A020;
+      --amarelo-pale:#FEF5E7;
+      --vermelho:   #D94F4F;
+      --verm-pale:  #FDEAEA;
+      --azul:       #2F6ECD;
+      --azul-pale:  #EBF2FD;
+      --text:       #1C1C1A;
+      --text-dim:   #6B6860;
+      --text-muted: #A8A59E;
+      --radius:     16px;
+      --radius-sm:  10px;
+      --shadow:     0 2px 12px rgba(0,0,0,.07);
+      --shadow-md:  0 8px 32px rgba(0,0,0,.10);
+    }
+    html, body { min-height:100vh; font-family:'Mulish',sans-serif; background:var(--bg); color:var(--text); }
+
+    /* ══ TELA DE LINK INVÁLIDO ══ */
+    #invalidScreen {
+      display:none; min-height:100vh;
+      align-items:center; justify-content:center;
+      flex-direction:column; gap:1rem; text-align:center; padding:2rem;
+    }
+    #invalidScreen .ico { font-size:3rem; }
+    #invalidScreen h2 { font-family:'Fraunces',serif; font-size:1.6rem; }
+    #invalidScreen p  { color:var(--text-dim); font-size:.9rem; max-width:360px; line-height:1.6; }
+
+    /* ══ APP ══ */
+    #appScreen { display:none; }
+
+    /* topbar */
+    .topbar {
+      position:sticky; top:0; z-index:50;
+      background:rgba(247,246,242,.92); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:.85rem 2rem;
+    }
+    .topbar-left { display:flex; align-items:center; gap:1rem; }
+    .top-badge {
+      display:inline-flex; align-items:center; gap:.45rem;
+      background:var(--verde-pale); border:1px solid rgba(26,107,69,.15);
+      border-radius:100px; padding:.3rem .85rem;
+      font-size:.7rem; font-weight:700; letter-spacing:.08em;
+      text-transform:uppercase; color:var(--verde);
+    }
+    .top-dot { width:6px; height:6px; border-radius:50%; background:var(--verde-vivo); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+    .topbar h1 { font-family:'Fraunces',serif; font-size:1.1rem; font-weight:600; color:var(--text); }
+    .topbar-right { display:flex; align-items:center; gap:1rem; }
+    .coord-chip {
+      display:flex; align-items:center; gap:.6rem;
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:100px; padding:.35rem .9rem .35rem .5rem;
+    }
+    .coord-avatar {
+      width:28px; height:28px; border-radius:50%;
+      background:var(--verde); display:flex; align-items:center; justify-content:center;
+      font-size:.75rem; font-weight:700; color:#fff; flex-shrink:0;
+    }
+    .coord-name { font-size:.82rem; font-weight:600; color:var(--text); }
+
+    /* nav tabs */
+    .nav-wrap { background:var(--surface); border-bottom:1px solid var(--border); padding:0 2rem; }
+    .nav-tabs  { display:flex; gap:0; }
+    .nav-tab {
+      padding:.8rem 1.3rem; border:none; background:none;
+      font-family:'Mulish',sans-serif; font-size:.875rem; font-weight:600;
+      color:var(--text-muted); cursor:pointer; border-bottom:2px solid transparent;
+      transition:all .15s; margin-bottom:-1px; display:flex; align-items:center; gap:.5rem;
+    }
+    .nav-tab:hover { color:var(--text); }
+    .nav-tab.active { color:var(--verde); border-bottom-color:var(--verde); }
+    .nav-count {
+      background:var(--verde-pale); color:var(--verde);
+      font-size:.68rem; font-weight:700; padding:.1rem .45rem;
+      border-radius:100px; min-width:18px; text-align:center;
+    }
+    .nav-tab.active .nav-count { background:var(--verde); color:#fff; }
+
+    /* main */
+    .main { padding:2rem; max-width:1100px; margin:0 auto; }
+
+    /* projeto selector */
+    .proj-selector {
+      display:flex; align-items:center; gap:1rem;
+      margin-bottom:1.75rem; flex-wrap:wrap;
+    }
+    .proj-selector label { font-size:.8rem; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:.07em; }
+    .proj-select {
+      padding:.55rem 1rem; background:var(--surface); border:1px solid var(--border2);
+      border-radius:var(--radius-sm); font-family:'Mulish',sans-serif; font-size:.9rem;
+      color:var(--text); outline:none; cursor:pointer; min-width:280px;
+      transition:border-color .2s;
+    }
+    .proj-select:focus { border-color:var(--verde); }
+
+    /* seção header */
+    .section-header { margin-bottom:1.25rem; }
+    .section-header h2 { font-family:'Fraunces',serif; font-size:1.4rem; font-weight:600; color:var(--text); }
+    .section-header p  { font-size:.85rem; color:var(--text-dim); margin-top:.25rem; }
+
+    /* cards de stat */
+    .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.75rem; }
+    .stat-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.1rem 1.25rem;
+      box-shadow:var(--shadow);
+    }
+    .stat-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin-bottom:.5rem; }
+    .stat-val   { font-family:'Fraunces',serif; font-size:2rem; font-weight:600; line-height:1; }
+    .stat-sub   { font-size:.75rem; color:var(--text-muted); margin-top:.25rem; }
+    .stat-card.verde  .stat-val { color:var(--verde); }
+    .stat-card.amarelo .stat-val { color:var(--amarelo); }
+    .stat-card.azul   .stat-val { color:var(--azul); }
+    .stat-card.verm   .stat-val { color:var(--vermelho); }
+
+    /* tabela candidatos */
+    .card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .card-head {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:1.1rem 1.5rem; border-bottom:1px solid var(--border);
+    }
+    .card-title { font-size:.92rem; font-weight:700; color:var(--text); }
+    .card-sub   { font-size:.78rem; color:var(--text-muted); }
+
+    table { width:100%; border-collapse:collapse; }
+    thead th {
+      text-align:left; padding:.65rem 1.25rem;
+      font-size:.7rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:.07em; color:var(--text-muted);
+      background:var(--surface2); border-bottom:1px solid var(--border);
+    }
+    tbody td { padding:.9rem 1.25rem; font-size:.875rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+    tbody tr:last-child td { border-bottom:none; }
+    tbody tr:hover td { background:#FAFAF7; }
+
+    /* status pills */
+    .pill {
+      display:inline-flex; align-items:center; gap:.35rem;
+      padding:.25rem .75rem; border-radius:100px; font-size:.72rem; font-weight:700;
+    }
+    .pill-pendente  { background:var(--amarelo-pale); color:var(--amarelo); }
+    .pill-aprovado  { background:var(--verde-pale);   color:var(--verde); }
+    .pill-suplente  { background:var(--azul-pale);    color:var(--azul); }
+    .pill-desclass  { background:var(--verm-pale);    color:var(--vermelho); }
+
+    /* botões */
+    .btn { display:inline-flex; align-items:center; gap:.45rem; padding:.55rem 1rem; border-radius:var(--radius-sm); font-family:'Mulish',sans-serif; font-size:.82rem; font-weight:700; cursor:pointer; transition:all .15s; border:1px solid transparent; text-decoration:none; }
+    .btn-primary { background:var(--verde); color:#fff; border-color:var(--verde); box-shadow:0 2px 8px rgba(26,107,69,.2); }
+    .btn-primary:hover { background:#155936; }
+    .btn-ghost   { background:var(--surface); color:var(--text-dim); border-color:var(--border2); }
+    .btn-ghost:hover { background:var(--surface2); color:var(--text); }
+    .btn-link    { background:var(--azul-pale); color:var(--azul); border-color:transparent; }
+    .btn-link:hover { background:#dce9fb; }
+    .btn-sm      { padding:.38rem .75rem; font-size:.78rem; }
+
+    /* ata form */
+    .ata-section { display:flex; flex-direction:column; gap:1.25rem; }
+    .ata-block {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow);
+    }
+    .ata-block h3 { font-family:'Fraunces',serif; font-size:1rem; font-weight:600; margin-bottom:1rem; color:var(--text); }
+    .field { display:flex; flex-direction:column; gap:.4rem; }
+    .field label { font-size:.75rem; font-weight:700; color:var(--text-dim); letter-spacing:.05em; text-transform:uppercase; }
+    .field input, .field select, .field textarea {
+      padding:.7rem .9rem; background:var(--bg); border:1px solid var(--border2);
+      border-radius:var(--radius-sm); color:var(--text);
+      font-family:'Mulish',sans-serif; font-size:.9rem; outline:none;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color:var(--verde); box-shadow:0 0 0 3px rgba(26,107,69,.08);
+    }
+    .field textarea { resize:vertical; min-height:90px; }
+    .fields-grid { display:grid; gap:1rem; }
+    .fields-grid.cols-2 { grid-template-columns:1fr 1fr; }
+    .fields-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+
+    /* candidato row na ata */
+    .ata-cand-row {
+      background:var(--bg); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:1rem 1.25rem;
+      margin-bottom:.75rem;
+    }
+    .ata-cand-header {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:.75rem;
+    }
+    .ata-cand-name { font-weight:700; font-size:.9rem; }
+    .ata-cand-email { font-size:.78rem; color:var(--text-muted); }
+
+    /* assiduidade */
+    .assid-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+    .assid-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.25rem; box-shadow:var(--shadow);
+    }
+    .assid-name { font-weight:700; font-size:.9rem; margin-bottom:.2rem; }
+    .assid-proj { font-size:.75rem; color:var(--text-muted); margin-bottom:1rem; }
+    .mes-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:.45rem 0; border-bottom:1px solid var(--border); font-size:.83rem;
+    }
+    .mes-row:last-child { border-bottom:none; }
+    .mes-label { color:var(--text-dim); }
+    .mes-status { display:flex; align-items:center; gap:.5rem; }
+    .check-box {
+      width:18px; height:18px; border-radius:5px;
+      border:2px solid var(--border2); background:var(--bg);
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      transition:all .15s; flex-shrink:0;
+    }
+    .check-box.checked { background:var(--verde); border-color:var(--verde); }
+    .check-box.checked::after { content:'✓'; font-size:.65rem; color:#fff; font-weight:900; }
+
+    /* modal */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.35);
+      backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center;
+      z-index:200; opacity:0; pointer-events:none; transition:opacity .2s;
+    }
+    .modal-overlay.open { opacity:1; pointer-events:auto; }
+    .modal-box {
+      background:var(--surface); border-radius:20px; padding:2rem;
+      width:90%; max-width:560px; max-height:88vh; overflow-y:auto;
+      transform:translateY(12px); transition:transform .25s;
+      box-shadow:0 24px 80px rgba(0,0,0,.15); border:1px solid var(--border);
+    }
+    .modal-overlay.open .modal-box { transform:translateY(0); }
+    .modal-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1.5rem; }
+    .modal-header h3 { font-family:'Fraunces',serif; font-size:1.25rem; font-weight:600; }
+    .btn-close { background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--text-muted); line-height:1; padding:.2rem; }
+    .btn-close:hover { color:var(--text); }
+    .modal-footer { display:flex; gap:.75rem; justify-content:flex-end; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border); }
+
+    /* toast */
+    .toast-wrap { position:fixed; bottom:1.5rem; right:1.5rem; z-index:300; display:flex; flex-direction:column; gap:.5rem; }
+    .toast {
+      display:flex; align-items:center; gap:.75rem;
+      background:var(--surface); border:1px solid var(--border2);
+      border-radius:var(--radius-sm); padding:.8rem 1.1rem;
+      font-size:.85rem; box-shadow:var(--shadow-md);
+      animation:slideIn .3s ease both; min-width:260px;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+    .toast.success { border-left:3px solid var(--verde-vivo); }
+    .toast.error   { border-left:3px solid var(--vermelho); }
+    .toast.info    { border-left:3px solid var(--amarelo); }
+
+    /* empty */
+    .empty { text-align:center; padding:3rem 1rem; color:var(--text-muted); }
+    .empty .ico { font-size:2.5rem; margin-bottom:.75rem; }
+
+    /* tab panels */
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* drive link */
+    .drive-pill {
+      display:inline-flex; align-items:center; gap:.35rem;
+      padding:.25rem .65rem; border-radius:6px;
+      background:var(--azul-pale); color:var(--azul);
+      font-size:.72rem; font-weight:600; text-decoration:none;
+      transition:background .15s;
+    }
+    .drive-pill:hover { background:#dce9fb; }
+
+    /* critérios de avaliação */
+    .crit-block {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow);
+      margin-bottom:1.25rem;
+    }
+    .crit-block h3 { font-family:'Fraunces',serif; font-size:1rem; font-weight:600; margin-bottom:.35rem; }
+    .crit-block .crit-desc { font-size:.83rem; color:var(--text-muted); margin-bottom:1.25rem; line-height:1.5; }
+    .crit-row {
+      display:grid; grid-template-columns:1fr 120px 36px;
+      gap:.75rem; align-items:end; margin-bottom:.65rem;
+    }
+    .crit-row:last-of-type { margin-bottom:0; }
+    .btn-crit-add {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.45rem .9rem; border-radius:var(--radius-sm);
+      background:var(--verde-pale); border:1px solid rgba(26,107,69,.2);
+      color:var(--verde); font-family:'Mulish',sans-serif; font-size:.8rem;
+      font-weight:700; cursor:pointer; transition:all .15s; margin-top:.75rem;
+    }
+    .btn-crit-add:hover { background:#d4eddf; }
+    .btn-crit-del {
+      width:30px; height:30px; border-radius:6px; border:none;
+      background:var(--verm-pale); color:var(--vermelho);
+      font-size:1rem; cursor:pointer; transition:all .15s;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .btn-crit-del:hover { background:#fad5d5; }
+    .total-bar {
+      display:flex; align-items:center; justify-content:space-between;
+      background:var(--bg); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:.75rem 1rem; margin-top:1rem;
+    }
+    .total-bar .label { font-size:.82rem; font-weight:700; color:var(--text-dim); }
+    .total-bar .valor {
+      font-family:'Fraunces',serif; font-size:1.4rem; font-weight:600;
+      transition:color .2s;
+    }
+    .total-bar .valor.ok    { color:var(--verde); }
+    .total-bar .valor.over  { color:var(--vermelho); }
+    .total-bar .valor.under { color:var(--amarelo); }
+    .total-hint { font-size:.75rem; margin-top:.25rem; }
+    .total-hint.ok    { color:var(--verde); }
+    .total-hint.over  { color:var(--vermelho); }
+    .total-hint.under { color:var(--amarelo); }
+    .req-block {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow);
+      margin-bottom:1.25rem;
+    }
+    .req-block h3 { font-family:'Fraunces',serif; font-size:1rem; font-weight:600; margin-bottom:.35rem; }
+    .req-block .req-desc { font-size:.83rem; color:var(--text-muted); margin-bottom:1.25rem; line-height:1.5; }
+    .req-row {
+      display:grid; grid-template-columns:1fr 36px;
+      gap:.75rem; align-items:end; margin-bottom:.65rem;
+    }
+    .read-only-field {
+      padding:.7rem .9rem; background:var(--surface2); border:1px solid var(--border);
+      border-radius:var(--radius-sm); color:var(--text-dim);
+      font-family:'Mulish',sans-serif; font-size:.88rem; line-height:1.4;
+    }
+
+    /* resumo do projeto */
+    .resumo-block {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow);
+      margin-bottom:1.25rem;
+    }
+    .resumo-block h3 { font-family:'Fraunces',serif; font-size:1rem; font-weight:600; margin-bottom:.35rem; }
+    .resumo-block .resumo-desc { font-size:.83rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.5; }
+    .char-counter { text-align:right; font-size:.75rem; margin-top:.35rem; color:var(--text-muted); }
+    .char-counter.over { color:var(--vermelho); }
+
+    /* agendamento */
+    .agenda-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
+      margin-bottom:1rem;
+    }
+    .agenda-head {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:1rem 1.25rem; border-bottom:1px solid var(--border); background:var(--surface2);
+    }
+    .agenda-cand-name { font-weight:700; font-size:.9rem; }
+    .agenda-cand-info { font-size:.75rem; color:var(--text-muted); margin-top:.1rem; }
+    .agenda-body { padding:1rem 1.25rem; }
+    .agenda-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.75rem; }
+    .agenda-status {
+      display:inline-flex; align-items:center; gap:.35rem;
+      padding:.25rem .75rem; border-radius:100px; font-size:.72rem; font-weight:700;
+    }
+    .agenda-pendente  { background:var(--amarelo-pale); color:var(--amarelo); }
+    .agenda-agendado  { background:var(--azul-pale);    color:var(--azul); }
+    .agenda-realizada { background:var(--verde-pale);   color:var(--verde); }
+    .btn-agenda-save {
+      margin-top:.75rem; padding:.5rem 1rem; border-radius:var(--radius-sm);
+      background:var(--verde); color:#fff; border:none;
+      font-family:'Mulish',sans-serif; font-size:.82rem; font-weight:700;
+      cursor:pointer; transition:background .15s;
+    }
+    .btn-agenda-save:hover { background:#155936; }
+
+    /* ata preview */
+    .ata-preview {
+      background:var(--bg); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:1.5rem;
+      font-family:'DM Mono',monospace; font-size:.78rem;
+      line-height:1.8; color:var(--text-dim); white-space:pre-wrap;
+    }
+
+    @media(max-width:768px) {
+      .stats-row { grid-template-columns:1fr 1fr; }
+      .assid-grid { grid-template-columns:1fr; }
+      .fields-grid.cols-3 { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ LINK INVÁLIDO ══ -->
+<div id="invalidScreen">
+  <div class="ico">🔒</div>
+  <h2>Link inválido ou expirado</h2>
+  <p>Este link de acesso não é válido ou já expirou. Entre em contato com a Direção do IFRS Campus Rio Grande para solicitar um novo link.</p>
+  <a href="/cdn-cgi/l/email-protection#0a6d6b6863646f7e6f4a7863656d786b646e6f24636c7879246f6e7f246878" style="color:var(--verde);font-size:.88rem"><span class="__cf_email__" data-cfemail="98fff9faf1f6fdecfdd8eaf1f7ffeaf9f6fcfdb6f1feeaebb6fdfcedb6faea">[email&#160;protected]</span></a>
+</div>
+
+<!-- ══ APP PRINCIPAL ══ -->
+<div id="appScreen">
+
+  <!-- topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="top-badge"><div class="top-dot"></div> IFRS Rio Grande</div>
+      <h1>Portal do Coordenador</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="coord-chip">
+        <div class="coord-avatar" id="coordAvatar">C</div>
+        <span class="coord-name" id="coordNome">Coordenador</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="location.href='login.html'">Sair</button>
+    </div>
+  </header>
+
+  <!-- nav tabs -->
+  <div class="nav-wrap">
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="showTab('candidatos',this)">
+        👥 Candidatos
+        <span class="nav-count" id="cnt-candidatos">0</span>
+      </button>
+      <button class="nav-tab" onclick="showTab('criterios',this)">
+        🎯 Requisitos e Critérios
+      </button>
+      <button class="nav-tab" onclick="showTab('agendamento',this)">
+        🗓 Agendamento
+        <span class="nav-count" id="cnt-agendamento" style="background:var(--amarelo-pale);color:var(--amarelo)">0</span>
+      </button>
+      <button class="nav-tab" onclick="showTab('ata',this)">
+        📋 Ata de Seleção
+      </button>
+      <button class="nav-tab" onclick="showTab('assiduidade',this)">
+        📅 Assiduidade
+        <span class="nav-count" id="cnt-pendente" style="background:var(--amarelo-pale);color:var(--amarelo)">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- main -->
+  <div class="main">
+
+    <!-- seletor de projeto -->
+    <div class="proj-selector">
+      <label>Projeto:</label>
+      <select class="proj-select" id="projetoSelect" onchange="onProjetoChange()">
+      </select>
+    </div>
+
+    <!-- ── TAB: CANDIDATOS ── -->
+    <div id="tab-candidatos" class="tab-panel active">
+
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card verde">
+          <div class="stat-label">Inscritos</div>
+          <div class="stat-val" id="st-total">0</div>
+          <div class="stat-sub">candidatos</div>
+        </div>
+        <div class="stat-card amarelo">
+          <div class="stat-label">Pendentes</div>
+          <div class="stat-val" id="st-pend">0</div>
+          <div class="stat-sub">aguardando seleção</div>
+        </div>
+        <div class="stat-card azul">
+          <div class="stat-label">Aprovados</div>
+          <div class="stat-val" id="st-aprov">0</div>
+          <div class="stat-sub">bolsistas</div>
+        </div>
+        <div class="stat-card verm">
+          <div class="stat-label">Vagas</div>
+          <div class="stat-val" id="st-vagas">0</div>
+          <div class="stat-sub">disponíveis</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Lista de Candidatos</div>
+            <div class="card-sub">Clique em "Avaliar" para registrar o resultado de cada candidato</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="exportarCSV()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Candidato</th>
+              <th>Curso / Semestre</th>
+              <th>Bolsa pleiteada</th>
+              <th>Documentos</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="candidatosBody"></tbody>
+        </table>
+      </div>
+    </div><!-- /tab candidatos -->
+
+    <!-- ── TAB: REQUISITOS E CRITÉRIOS ── -->
+    <div id="tab-criterios" class="tab-panel">
+      <div class="section-header">
+        <h2>Requisitos e Critérios de Avaliação</h2>
+        <p>Defina os requisitos para candidatura e os critérios de seleção do projeto. A soma das pontuações deve ser exatamente <strong>10</strong>.</p>
+      </div>
+
+      <!-- Resumo do projeto -->
+      <div class="resumo-block">
+        <h3>Resumo do Projeto</h3>
+        <p class="resumo-desc">Descreva brevemente o projeto para os candidatos. Máximo de 400 caracteres — este texto será exibido no portal de inscrições.</p>
+        <div class="field">
+          <textarea id="proj_resumo" maxlength="400" rows="4"
+            placeholder="Ex: Este projeto visa oferecer monitoria de apoio aos estudantes de Cálculo I, auxiliando no desenvolvimento de exercícios e na resolução de dúvidas conceituais e práticas."
+            oninput="atualizarContadorResumo()"></textarea>
+        </div>
+        <div class="char-counter" id="resumoCounter">0 / 400</div>
+      </div>
+
+      <!-- Requisitos -->
+      <div class="req-block">
+        <h3>Requisitos para Candidatura</h3>
+        <p class="req-desc">Informe o que o candidato precisa atender para se inscrever. Os campos pré-preenchidos vieram do cadastro do admin — você pode complementar com requisitos específicos.</p>
+
+        <div style="margin-bottom:.75rem">
+          <div class="field" style="margin-bottom:.5rem">
+            <label>Requisitos gerais (cadastrados pelo admin)</label>
+            <div class="read-only-field" id="req_admin_text">—</div>
+          </div>
+        </div>
+
+        <label style="font-size:.75rem;font-weight:700;color:var(--text-dim);letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:.5rem">Requisitos adicionais do coordenador</label>
+        <div id="reqContainer"></div>
+        <button type="button" class="btn-crit-add" onclick="addReqRow()">+ Adicionar requisito</button>
+      </div>
+
+      <!-- Critérios -->
+      <div class="crit-block">
+        <h3>Critérios de Avaliação</h3>
+        <p class="crit-desc">Defina cada critério e sua pontuação máxima. A soma total deve ser exatamente <strong>10 pontos</strong>. Os critérios serão exibidos para os candidatos e usados na Ata de Seleção.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 120px 36px;gap:.75rem;margin-bottom:.5rem">
+          <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted)">Critério</div>
+          <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted)">Pontuação máx.</div>
+          <div></div>
+        </div>
+
+        <div id="criteriosContainer"></div>
+        <button type="button" class="btn-crit-add" onclick="addCritRow()">+ Adicionar critério</button>
+
+        <div class="total-bar" style="margin-top:1rem">
+          <div>
+            <div class="label">Total da pontuação</div>
+            <div class="total-hint" id="totalHint">Preencha os critérios acima</div>
+          </div>
+          <div class="valor" id="totalValor">0 / 10</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:.75rem;justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="resetCriterios()">Restaurar padrão</button>
+        <button class="btn btn-primary" onclick="salvarCriterios()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Salvar Critérios
+        </button>
+      </div>
+    </div><!-- /tab criterios -->
+
+    <!-- ── TAB: AGENDAMENTO ── -->
+    <div id="tab-agendamento" class="tab-panel">
+      <div class="section-header">
+        <h2>Agendamento de Entrevistas</h2>
+        <p>Defina data, horário e local/plataforma para a entrevista de cada candidato inscrito.</p>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="agendarTodos()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Replicar horário para todos
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="exportarAgenda()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar agenda
+        </button>
+      </div>
+
+      <div id="agendaList"></div>
+    </div><!-- /tab agendamento -->
+
+    <!-- ── TAB: ATA ── -->
+    <div id="tab-ata" class="tab-panel">
+      <div class="section-header">
+        <h2>Ata de Seleção</h2>
+        <p>Preencha e envie conforme o modelo do Anexo II do edital.</p>
+      </div>
+
+      <div class="ata-section">
+
+        <div class="ata-block">
+          <h3>1. Identificação</h3>
+          <div class="fields-grid cols-3">
+            <div class="field">
+              <label>Data da Seleção</label>
+              <input type="date" id="ata_data"/>
+            </div>
+            <div class="field">
+              <label>Horário</label>
+              <input type="time" id="ata_hora"/>
+            </div>
+            <div class="field">
+              <label>Local / Plataforma</label>
+              <input type="text" id="ata_local" placeholder="Ex: Sala 12 / Google Meet"/>
+            </div>
+          </div>
+          <div class="fields-grid cols-2" style="margin-top:1rem">
+            <div class="field">
+              <label>Coordenador(a)</label>
+              <input type="text" id="ata_coord" readonly/>
+            </div>
+            <div class="field">
+              <label>Projeto</label>
+              <input type="text" id="ata_proj" readonly/>
+            </div>
+          </div>
+        </div>
+
+        <div class="ata-block">
+          <h3>2. Critérios de Avaliação</h3>
+          <div class="field">
+            <label>Descreva os critérios utilizados</label>
+            <textarea id="ata_criterios" placeholder="Ex: Análise do histórico acadêmico (40%) + Entrevista (60%). Foram avaliados conhecimentos técnicos e disponibilidade de horário."></textarea>
+          </div>
+        </div>
+
+        <div class="ata-block">
+          <h3>3. Resultado por Candidato</h3>
+          <p style="font-size:.83rem;color:var(--text-muted);margin-bottom:1rem">Registre a classificação e nota/justificativa de cada candidato inscrito.</p>
+          <div id="ataResultados"></div>
+        </div>
+
+        <div class="ata-block">
+          <h3>4. Observações Gerais</h3>
+          <div class="field">
+            <textarea id="ata_obs" placeholder="Observações adicionais sobre o processo seletivo..."></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:.75rem;justify-content:flex-end">
+          <button class="btn btn-ghost" onclick="previewAta()">👁 Pré-visualizar</button>
+          <button class="btn btn-primary" onclick="enviarAta()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Enviar Ata
+          </button>
+        </div>
+
+      </div>
+    </div><!-- /tab ata -->
+
+    <!-- ── TAB: ASSIDUIDADE ── -->
+    <div id="tab-assiduidade" class="tab-panel">
+      <div class="section-header">
+        <h2>Declaração de Assiduidade</h2>
+        <p>Declare mensalmente a frequência dos bolsistas até o dia 1º do mês seguinte.</p>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">
+        <div class="field" style="flex-direction:row;align-items:center;gap:.75rem">
+          <label style="white-space:nowrap">Mês de referência:</label>
+          <select id="mesRef" class="proj-select" style="min-width:180px" onchange="renderAssiduidade()">
+            <option value="04/2026">Abril/2026</option>
+            <option value="05/2026">Maio/2026</option>
+            <option value="06/2026">Junho/2026</option>
+            <option value="07/2026">Julho/2026</option>
+            <option value="08/2026">Agosto/2026</option>
+            <option value="09/2026">Setembro/2026</option>
+            <option value="10/2026">Outubro/2026</option>
+            <option value="11/2026">Novembro/2026</option>
+            <option value="12/2026">Dezembro/2026</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="assid-grid" id="assidGrid"></div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:1.5rem">
+        <button class="btn btn-primary" onclick="enviarAssiduidade()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Confirmar Assiduidade
+        </button>
+      </div>
+    </div><!-- /tab assiduidade -->
+
+  </div><!-- /main -->
+</div><!-- /appScreen -->
+
+<!-- ══ MODAL: AVALIAR CANDIDATO ══ -->
+<div class="modal-overlay" id="modalAvaliar">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h3 id="avalNome">Candidato</h3>
+        <div style="font-size:.8rem;color:var(--text-muted)" id="avalEmail"></div>
+      </div>
+      <button class="btn-close" onclick="closeModal('modalAvaliar')">×</button>
+    </div>
+
+    <div class="fields-grid" style="gap:1rem">
+      <div class="field">
+        <label>Resultado</label>
+        <select id="aval_resultado" onchange="updateAvalResult()">
+          <option value="pendente">Pendente</option>
+          <option value="aprovado">Aprovado — Bolsista</option>
+          <option value="suplente">Suplente</option>
+          <option value="desclassificado">Desclassificado</option>
+        </select>
+      </div>
+      <div class="field" id="aval_pos_wrap" style="display:none">
+        <label>Posição na classificação</label>
+        <input type="number" id="aval_pos" min="1" placeholder="Ex: 1"/>
+      </div>
+      <div class="field">
+        <label>Nota / Pontuação</label>
+        <input type="text" id="aval_nota" placeholder="Ex: 8.5 ou Aprovado por mérito"/>
+      </div>
+      <div class="field">
+        <label>Bolsa atribuída</label>
+        <select id="aval_bolsa"></select>
+      </div>
+      <div class="field">
+        <label>Justificativa / Observação</label>
+        <textarea id="aval_just" placeholder="Registre os critérios que embasaram esta decisão..."></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalAvaliar')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarAvaliacao()">Salvar avaliação</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: PRÉ-VISUALIZAR ATA ══ -->
+<div class="modal-overlay" id="modalPreviewAta">
+  <div class="modal-box" style="max-width:680px">
+    <div class="modal-header">
+      <h3>Pré-visualização da Ata</h3>
+      <button class="btn-close" onclick="closeModal('modalPreviewAta')">×</button>
+    </div>
+    <div class="ata-preview" id="ataPreviewText"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalPreviewAta')">Fechar</button>
+      <button class="btn btn-primary" onclick="enviarAta()">Enviar Ata</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/* ══════════════════════════════════════════════════════
+   CONFIGURAÇÃO
+══════════════════════════════════════════════════════ */
+const APPS_SCRIPT_URL = 'https://script.google.com/a/macros/riogrande.ifrs.edu.br/s/AKfycbwOZKRVvkNZWoh5MjuZLHDAse4UGJryQYfqtMYpaNU-LrYRmO1rb69E41BFLxc0glNKFw/exec';
+
+/* ──────────────────────────────────────────────────────
+   DADOS SIMULADOS
+   Em produção: buscar do Google Sheets via Apps Script
+────────────────────────────────────────────────────── */
+const COORD_DATA = {
+  nome:   'Prof. Ana Lima',
+  email:  'ana.lima@riogrande.ifrs.edu.br',
+  token:  'TOKEN_ANA_LIMA_2026',  // validado via URL param
+  projetos: [
+    {
+      id: 1,
+      nome: 'Monitoria de Cálculo I',
+      segmento: 'Ensino',
+      bolsas: [{ carga:'8', qtd:2 }, { carga:'4', qtd:1 }],
+      candidatos: [
+        { id:101, nome:'Maria Souza',      email:'maria.souza@riogrande.ifrs.edu.br',   curso:'Eng. Civil',    semestre:'3º', bolsaPleit:'8h', driveUrl:'https://drive.google.com', status:'pendente',   nota:'', just:'', pos:null, bolsaAtrib:'' },
+        { id:102, nome:'João Pereira',     email:'joao.pereira@riogrande.ifrs.edu.br',  curso:'Eng. Civil',    semestre:'4º', bolsaPleit:'8h', driveUrl:'https://drive.google.com', status:'pendente',   nota:'', just:'', pos:null, bolsaAtrib:'' },
+        { id:103, nome:'Lucas Almeida',    email:'lucas.almeida@riogrande.ifrs.edu.br', curso:'Eng. Elétrica', semestre:'3º', bolsaPleit:'4h', driveUrl:'https://drive.google.com', status:'pendente',   nota:'', just:'', pos:null, bolsaAtrib:'' },
+        { id:104, nome:'Fernanda Castro',  email:'fernanda.c@riogrande.ifrs.edu.br',    curso:'Matemática',    semestre:'5º', bolsaPleit:'8h', driveUrl:'https://drive.google.com', status:'pendente',   nota:'', just:'', pos:null, bolsaAtrib:'' },
+      ]
+    },
+    {
+      id: 2,
+      nome: 'Reforço de Física',
+      segmento: 'Ensino',
+      bolsas: [{ carga:'8', qtd:1 }],
+      candidatos: [
+        { id:201, nome:'Carlos Nunes',  email:'carlos.nunes@riogrande.ifrs.edu.br', curso:'Física',  semestre:'6º', bolsaPleit:'8h', driveUrl:'https://drive.google.com', status:'pendente', nota:'', just:'', pos:null, bolsaAtrib:'' },
+        { id:202, nome:'Ana Ribeiro',   email:'ana.ribeiro@riogrande.ifrs.edu.br',  curso:'Física',  semestre:'4º', bolsaPleit:'8h', driveUrl:'https://drive.google.com', status:'pendente', nota:'', just:'', pos:null, bolsaAtrib:'' },
+      ]
+    }
+  ]
+};
+
+/* ══ ESTADO ══ */
+let projAtual    = COORD_DATA.projetos[0];
+let avalEditando = null;
+const assiduidade = {}; // { projId_candId_mes: bool }
+
+/* ══ INIT ══ */
+(function init() {
+  // Valida token na URL
+  const params = new URLSearchParams(location.search);
+  const token  = params.get('token');
+
+  // Em produção: fetch ao Apps Script para validar token
+  // Por ora aceita token da simulação ou ausência (dev mode)
+  const valid = !token || token === COORD_DATA.token || token === 'dev';
+
+  if (!valid) {
+    document.getElementById('invalidScreen').style.display = 'flex';
+    return;
+  }
+
+  document.getElementById('appScreen').style.display = 'block';
+
+  // preenche dados do coordenador
+  const nome = COORD_DATA.nome;
+  document.getElementById('coordNome').textContent = nome;
+  document.getElementById('coordAvatar').textContent = nome[0].toUpperCase();
+  document.getElementById('ata_coord').value = nome;
+
+  // popula select de projetos
+  const sel = document.getElementById('projetoSelect');
+  COORD_DATA.projetos.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `${p.nome} (${p.segmento})`;
+    sel.appendChild(opt);
+  });
+
+  onProjetoChange();
+  atualizarContadores();
+  renderReqAdmin();
+  renderReqContainer();
+  renderCriteriosContainer();
+  renderResumoField();
+  renderAgendamento();
+})();
+
+/* ══ TROCA DE PROJETO ══ */
+function onProjetoChange() {
+  const id = parseInt(document.getElementById('projetoSelect').value);
+  projAtual = COORD_DATA.projetos.find(p => p.id === id) || COORD_DATA.projetos[0];
+  document.getElementById('ata_proj').value = projAtual.nome;
+  renderCandidatos();
+  renderAtaResultados();
+  renderAssiduidade();
+  atualizarContadores();
+}
+
+/* ══ TABS ══ */
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ══ CANDIDATOS ══ */
+function renderCandidatos() {
+  const body = document.getElementById('candidatosBody');
+  const cands = projAtual.candidatos;
+  if (!cands.length) {
+    body.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="ico">👥</div>Nenhum candidato inscrito ainda.</div></td></tr>`;
+    return;
+  }
+
+  // stats
+  document.getElementById('st-total').textContent = cands.length;
+  document.getElementById('st-pend').textContent  = cands.filter(c=>c.status==='pendente').length;
+  document.getElementById('st-aprov').textContent = cands.filter(c=>c.status==='aprovado').length;
+  const totalVagas = (projAtual.bolsas||[]).reduce((s,b)=>s+b.qtd,0);
+  document.getElementById('st-vagas').textContent = Math.max(0, totalVagas - cands.filter(c=>c.status==='aprovado').length);
+
+  const statusLabel = { pendente:'Pendente', aprovado:'Aprovado', suplente:'Suplente', desclassificado:'Desclassificado' };
+  const statusClass = { pendente:'pill-pendente', aprovado:'pill-aprovado', suplente:'pill-suplente', desclassificado:'pill-desclass' };
+
+  body.innerHTML = cands.map((c, i) => `
+    <tr>
+      <td style="font-family:'DM Mono',monospace;color:var(--text-muted);font-size:.78rem">${String(i+1).padStart(2,'0')}</td>
+      <td>
+        <div style="font-weight:700;font-size:.875rem">${c.nome}</div>
+        <div style="font-size:.75rem;color:var(--text-muted)">${c.email}</div>
+      </td>
+      <td>
+        <div style="font-size:.85rem">${c.curso}</div>
+        <div style="font-size:.75rem;color:var(--text-muted)">${c.semestre} semestre</div>
+      </td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.82rem">${c.bolsaPleit}/sem</span></td>
+      <td>
+        <a href="${c.driveUrl}" target="_blank" class="drive-pill">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/></svg>
+          Ver docs
+        </a>
+      </td>
+      <td><span class="pill ${statusClass[c.status]}">${statusLabel[c.status]}</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="abrirAvaliar(${c.id})">Avaliar</button>
+      </td>
+    </tr>`).join('');
+}
+
+/* ══ MODAL AVALIAR ══ */
+function abrirAvaliar(id) {
+  const c = projAtual.candidatos.find(x => x.id === id);
+  if (!c) return;
+  avalEditando = id;
+
+  document.getElementById('avalNome').textContent  = c.nome;
+  document.getElementById('avalEmail').textContent = c.email;
+  document.getElementById('aval_resultado').value  = c.status;
+  document.getElementById('aval_nota').value       = c.nota || '';
+  document.getElementById('aval_just').value       = c.just || '';
+  document.getElementById('aval_pos').value        = c.pos  || '';
+
+  // popula bolsas disponíveis
+  const sel = document.getElementById('aval_bolsa');
+  sel.innerHTML = (projAtual.bolsas||[]).flatMap(b =>
+    Array.from({length:b.qtd}, (_,i) => `<option value="${b.carga}h" ${c.bolsaAtrib===b.carga+'h'?'selected':''}>Bolsa ${b.carga}h/sem — R$${({4:175,8:350,12:525,16:700}[b.carga]||'?')}</option>`)
+  ).join('');
+
+  updateAvalResult();
+  openModal('modalAvaliar');
+}
+
+function updateAvalResult() {
+  const r = document.getElementById('aval_resultado').value;
+  document.getElementById('aval_pos_wrap').style.display = (r==='aprovado'||r==='suplente') ? 'flex' : 'none';
+}
+
+function salvarAvaliacao() {
+  const c = projAtual.candidatos.find(x => x.id === avalEditando);
+  if (!c) return;
+  c.status    = document.getElementById('aval_resultado').value;
+  c.nota      = document.getElementById('aval_nota').value;
+  c.just      = document.getElementById('aval_just').value;
+  c.pos       = document.getElementById('aval_pos').value;
+  c.bolsaAtrib= document.getElementById('aval_bolsa').value;
+  closeModal('modalAvaliar');
+  renderCandidatos();
+  renderAtaResultados();
+  atualizarContadores();
+  toast('Avaliação salva!', 'success');
+}
+
+/* ══ ATA ══ */
+function renderAtaResultados() {
+  const wrap = document.getElementById('ataResultados');
+  const statusLabel = { pendente:'Pendente', aprovado:'Aprovado — Bolsista', suplente:'Suplente', desclassificado:'Desclassificado' };
+  const statusClass = { pendente:'pill-pendente', aprovado:'pill-aprovado', suplente:'pill-suplente', desclassificado:'pill-desclass' };
+
+  wrap.innerHTML = projAtual.candidatos.map(c => `
+    <div class="ata-cand-row">
+      <div class="ata-cand-header">
+        <div>
+          <div class="ata-cand-name">${c.nome}</div>
+          <div class="ata-cand-email">${c.email} · ${c.curso} · ${c.semestre}º sem.</div>
+        </div>
+        <span class="pill ${statusClass[c.status]}">${statusLabel[c.status]}</span>
+      </div>
+      <div class="fields-grid cols-2" style="gap:.75rem">
+        <div class="field">
+          <label>Nota / Pontuação</label>
+          <input type="text" value="${c.nota}" placeholder="Ex: 8.5"
+            oninput="getCand(${c.id}).nota=this.value"/>
+        </div>
+        <div class="field">
+          <label>Posição</label>
+          <input type="number" min="1" value="${c.pos||''}" placeholder="1, 2, 3..."
+            oninput="getCand(${c.id}).pos=this.value"/>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Justificativa</label>
+          <textarea style="min-height:60px" placeholder="Fundamente a classificação deste candidato..."
+            oninput="getCand(${c.id}).just=this.value">${c.just}</textarea>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function getCand(id) { return projAtual.candidatos.find(c => c.id === id) || {}; }
+
+function previewAta() {
+  const data  = document.getElementById('ata_data').value;
+  const hora  = document.getElementById('ata_hora').value;
+  const local = document.getElementById('ata_local').value;
+  const crit  = document.getElementById('ata_criterios').value;
+  const obs   = document.getElementById('ata_obs').value;
+
+  const statusLabel = { pendente:'Pendente', aprovado:'APROVADO — Bolsista', suplente:'Suplente', desclassificado:'Desclassificado' };
+
+  const linhasCands = projAtual.candidatos.map((c,i) =>
+    `  ${i+1}. ${c.nome} (${c.email})\n     Resultado: ${statusLabel[c.status]||c.status}  |  Nota: ${c.nota||'—'}  |  Posição: ${c.pos||'—'}\n     Justificativa: ${c.just||'Não informada'}`
+  ).join('\n\n');
+
+  document.getElementById('ataPreviewText').textContent =
+`ATA DE SELEÇÃO DE BOLSISTAS — IFRS CAMPUS RIO GRANDE
+Edital Conjunto Nº 06/2026
+
+Projeto: ${projAtual.nome}
+Segmento: ${projAtual.segmento}
+Coordenador(a): ${COORD_DATA.nome}
+Data: ${data||'__/__/____'}   Horário: ${hora||'__:__'}   Local: ${local||'__________'}
+
+── CRITÉRIOS DE AVALIAÇÃO ──
+${crit||'Não informado'}
+
+── RESULTADO DOS CANDIDATOS ──
+${linhasCands}
+
+── OBSERVAÇÕES GERAIS ──
+${obs||'Sem observações adicionais.'}
+
+Assinatura do(a) Coordenador(a): _______________________________
+${COORD_DATA.nome}
+`;
+  openModal('modalPreviewAta');
+}
+
+function enviarAta() {
+  closeModal('modalPreviewAta');
+  // Em produção: POST ao Apps Script com dados da ata
+  toast('Ata enviada para a Direção!', 'success');
+}
+
+/* ══ ASSIDUIDADE ══ */
+function renderAssiduidade() {
+  const mes  = document.getElementById('mesRef').value;
+  const grid = document.getElementById('assidGrid');
+  // mostra bolsistas aprovados de todos os projetos do coordenador
+  const bolsistas = COORD_DATA.projetos.flatMap(p =>
+    p.candidatos.filter(c => c.status === 'aprovado').map(c => ({ ...c, projNome: p.nome, projId: p.id }))
+  );
+
+  if (!bolsistas.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1"><div class="empty"><div class="ico">📅</div>Nenhum bolsista aprovado ainda.</div></div>`;
+    atualizarPendentes(0);
+    return;
+  }
+
+  grid.innerHTML = bolsistas.map(b => {
+    const key     = `${b.projId}_${b.id}_${mes}`;
+    const checked = assiduidade[key] || false;
+    return `
+    <div class="assid-card">
+      <div class="assid-name">${b.nome}</div>
+      <div class="assid-proj">${b.projNome} · ${b.bolsaAtrib||b.bolsaPleit}/sem</div>
+      <div class="mes-row">
+        <span class="mes-label">Carga cumprida em ${mes}</span>
+        <div class="mes-status">
+          <span style="font-size:.8rem;color:${checked?'var(--verde)':'var(--text-muted)'}">${checked?'Confirmado':'Pendente'}</span>
+          <div class="check-box ${checked?'checked':''}"
+            onclick="toggleAssid('${key}',this)"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  atualizarPendentes(bolsistas.filter(b => !assiduidade[`${b.projId}_${b.id}_${mes}`]).length);
+}
+
+function toggleAssid(key, el) {
+  assiduidade[key] = !assiduidade[key];
+  el.classList.toggle('checked');
+  const span = el.previousElementSibling;
+  span.textContent = assiduidade[key] ? 'Confirmado' : 'Pendente';
+  span.style.color = assiduidade[key] ? 'var(--verde)' : 'var(--text-muted)';
+  const mes = document.getElementById('mesRef').value;
+  const bolsistas = COORD_DATA.projetos.flatMap(p =>
+    p.candidatos.filter(c => c.status === 'aprovado').map(c => ({ ...c, projId: p.id }))
+  );
+  atualizarPendentes(bolsistas.filter(b => !assiduidade[`${b.projId}_${b.id}_${mes}`]).length);
+}
+
+function enviarAssiduidade() {
+  const mes = document.getElementById('mesRef').value;
+  // Em produção: POST ao Apps Script
+  toast(`Assiduidade de ${mes} enviada!`, 'success');
+}
+
+/* ══ CONTADORES ══ */
+function atualizarContadores() {
+  const allCands = COORD_DATA.projetos.flatMap(p => p.candidatos);
+  document.getElementById('cnt-candidatos').textContent = allCands.length;
+  atualizarPendentes(0);
+}
+
+function atualizarPendentes(n) {
+  const el = document.getElementById('cnt-pendente');
+  el.textContent = n;
+  el.style.display = n > 0 ? 'inline-flex' : 'none';
+}
+
+/* ══ EXPORTAR CSV ══ */
+function exportarCSV() {
+  const rows = [['Nome','E-mail','Curso','Semestre','Bolsa','Status','Nota','Posição']];
+  projAtual.candidatos.forEach(c => rows.push([c.nome,c.email,c.curso,c.semestre,c.bolsaPleit,c.status,c.nota,c.pos||'']));
+  const csv  = rows.map(r => r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement('a'), {href:url, download:`candidatos_${projAtual.nome.replace(/\s/g,'_')}.csv`});
+  a.click(); URL.revokeObjectURL(url);
+}
+
+/* ══ MODAL ══ */
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m =>
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); })
+);
+
+/* ══ REQUISITOS E CRITÉRIOS ══ */
+
+// Critérios padrão sugeridos
+const CRITERIOS_PADRAO = [
+  { desc:'Análise do histórico acadêmico', pts: 4 },
+  { desc:'Entrevista com o coordenador',   pts: 6 },
+];
+
+function renderReqAdmin() {
+  const txt = projAtual.req || '(Não definido pelo admin)';
+  document.getElementById('req_admin_text').textContent = txt;
+}
+
+function renderReqContainer() {
+  const reqs = projAtual.reqExtra || [];
+  const c = document.getElementById('reqContainer');
+  if (!reqs.length) { c.innerHTML = ''; return; }
+  c.innerHTML = reqs.map((r, i) => `
+    <div class="req-row">
+      <div class="field" style="margin:0">
+        <input type="text" value="${r}" placeholder="Ex: Ter cursado Cálculo I com nota ≥ 6"
+          oninput="projAtual.reqExtra[${i}]=this.value"/>
+      </div>
+      <button type="button" class="btn-crit-del" onclick="removeReq(${i})">×</button>
+    </div>`).join('');
+}
+
+function addReqRow() {
+  if (!projAtual.reqExtra) projAtual.reqExtra = [];
+  projAtual.reqExtra.push('');
+  renderReqContainer();
+  // foca no novo campo
+  const inputs = document.querySelectorAll('#reqContainer input');
+  if (inputs.length) inputs[inputs.length-1].focus();
+}
+
+function removeReq(i) {
+  projAtual.reqExtra.splice(i, 1);
+  renderReqContainer();
+}
+
+function renderCriteriosContainer() {
+  if (!projAtual.criterios) projAtual.criterios = [...CRITERIOS_PADRAO.map(c=>({...c}))];
+  const c = document.getElementById('criteriosContainer');
+  c.innerHTML = projAtual.criterios.map((cr, i) => `
+    <div class="crit-row">
+      <div class="field" style="margin:0">
+        <input type="text" value="${cr.desc}" placeholder="Ex: Carta de intenção"
+          oninput="projAtual.criterios[${i}].desc=this.value"/>
+      </div>
+      <div class="field" style="margin:0">
+        <input type="number" min="0.5" max="10" step="0.5" value="${cr.pts}"
+          oninput="projAtual.criterios[${i}].pts=parseFloat(this.value)||0;atualizarTotal()"
+          style="text-align:center"/>
+      </div>
+      <button type="button" class="btn-crit-del" onclick="removeCrit(${i})">×</button>
+    </div>`).join('');
+  atualizarTotal();
+}
+
+function addCritRow() {
+  if (!projAtual.criterios) projAtual.criterios = [];
+  projAtual.criterios.push({ desc:'', pts: 0 });
+  renderCriteriosContainer();
+  const inputs = document.querySelectorAll('#criteriosContainer input[type="text"]');
+  if (inputs.length) inputs[inputs.length-1].focus();
+}
+
+function removeCrit(i) {
+  if (projAtual.criterios.length <= 1) { toast('Mantenha ao menos um critério.','error'); return; }
+  projAtual.criterios.splice(i, 1);
+  renderCriteriosContainer();
+}
+
+function atualizarTotal() {
+  const total = (projAtual.criterios||[]).reduce((s,c) => s + (parseFloat(c.pts)||0), 0);
+  const rounded = Math.round(total * 10) / 10;
+  const el    = document.getElementById('totalValor');
+  const hint  = document.getElementById('totalHint');
+  el.textContent = `${rounded} / 10`;
+  if (rounded === 10) {
+    el.className = 'valor ok';
+    hint.className = 'total-hint ok';
+    hint.textContent = '✓ Pontuação correta!';
+  } else if (rounded > 10) {
+    el.className = 'valor over';
+    hint.className = 'total-hint over';
+    hint.textContent = `Reduza ${(rounded - 10).toFixed(1)} ponto(s)`;
+  } else {
+    el.className = 'valor under';
+    hint.className = 'total-hint under';
+    hint.textContent = `Faltam ${(10 - rounded).toFixed(1)} ponto(s)`;
+  }
+}
+
+function resetCriterios() {
+  if (!confirm('Restaurar os critérios padrão? Os critérios atuais serão perdidos.')) return;
+  projAtual.criterios = [...CRITERIOS_PADRAO.map(c=>({...c}))];
+  renderCriteriosContainer();
+}
+
+function salvarCriterios() {
+  const total = (projAtual.criterios||[]).reduce((s,c) => s + (parseFloat(c.pts)||0), 0);
+  const rounded = Math.round(total * 10) / 10;
+  if (rounded !== 10) {
+    toast(`A soma deve ser exatamente 10. Atual: ${rounded}.`, 'error');
+    return;
+  }
+  const vazios = (projAtual.criterios||[]).filter(c => !c.desc.trim());
+  if (vazios.length) {
+    toast('Preencha a descrição de todos os critérios.', 'error');
+    return;
+  }
+  // Em produção: POST ao Apps Script
+  toast('Requisitos e critérios salvos!', 'success');
+}
+
+/* ══ RESUMO DO PROJETO ══ */
+function atualizarContadorResumo() {
+  const ta  = document.getElementById('proj_resumo');
+  const cnt = document.getElementById('resumoCounter');
+  if (!ta || !cnt) return;
+  const n = ta.value.length;
+  cnt.textContent = `${n} / 400`;
+  cnt.className = 'char-counter' + (n >= 400 ? ' over' : '');
+  if (projAtual) projAtual.resumo = ta.value;
+}
+
+function renderResumoField() {
+  const ta = document.getElementById('proj_resumo');
+  if (!ta) return;
+  ta.value = projAtual.resumo || '';
+  atualizarContadorResumo();
+}
+
+/* ══ AGENDAMENTO ══ */
+const agenda = {};
+
+function renderAgendamento() {
+  const list = document.getElementById('agendaList');
+  if (!list) return;
+  const cands = projAtual.candidatos;
+  if (!cands.length) {
+    list.innerHTML = `<div class="empty"><div class="ico">🗓</div>Nenhum candidato inscrito ainda.</div>`;
+    atualizarContadorAgendamento();
+    return;
+  }
+  list.innerHTML = cands.map(c => {
+    const key = `${projAtual.id}_${c.id}`;
+    const ag  = agenda[key] || { data:'', hora:'', local:'', status:'pendente' };
+    const statusMap   = { pendente:'agenda-pendente', agendado:'agenda-agendado', realizada:'agenda-realizada' };
+    const statusLabel = { pendente:'Pendente', agendado:'Agendado', realizada:'Realizada' };
+    return `
+    <div class="agenda-card">
+      <div class="agenda-head">
+        <div>
+          <div class="agenda-cand-name">${c.nome}</div>
+          <div class="agenda-cand-info">${c.email} · ${c.curso} · ${c.semestre}º sem.</div>
+        </div>
+        <span class="agenda-status ${statusMap[ag.status]||'agenda-pendente'}">${statusLabel[ag.status]||'Pendente'}</span>
+      </div>
+      <div class="agenda-body">
+        <div class="agenda-row">
+          <div class="field" style="margin:0">
+            <label>Data</label>
+            <input type="date" value="${ag.data}"
+              oninput="setAgenda('${key}','data',this.value)"/>
+          </div>
+          <div class="field" style="margin:0">
+            <label>Horário</label>
+            <input type="time" value="${ag.hora}"
+              oninput="setAgenda('${key}','hora',this.value)"/>
+          </div>
+          <div class="field" style="margin:0">
+            <label>Local / Plataforma</label>
+            <input type="text" value="${ag.local}" placeholder="Ex: Sala 5 / Google Meet"
+              oninput="setAgenda('${key}','local',this.value)"/>
+          </div>
+        </div>
+        <div class="field" style="margin-top:.75rem;max-width:220px">
+          <label>Status</label>
+          <select onchange="setAgenda('${key}','status',this.value);renderAgendamento()">
+            <option value="pendente"  ${ag.status==='pendente' ?'selected':''}>Pendente</option>
+            <option value="agendado"  ${ag.status==='agendado' ?'selected':''}>Agendado</option>
+            <option value="realizada" ${ag.status==='realizada'?'selected':''}>Realizada</option>
+          </select>
+        </div>
+        <button class="btn-agenda-save" onclick="salvarAgendamento('${key}')">Salvar</button>
+      </div>
+    </div>`;
+  }).join('');
+  atualizarContadorAgendamento();
+}
+
+function setAgenda(key, campo, valor) {
+  if (!agenda[key]) agenda[key] = { data:'', hora:'', local:'', status:'pendente' };
+  agenda[key][campo] = valor;
+}
+
+function salvarAgendamento(key) {
+  toast('Agendamento salvo!', 'success');
+  renderAgendamento();
+}
+
+function agendarTodos() {
+  const data  = prompt('Data para todas as entrevistas (AAAA-MM-DD):');
+  const hora  = prompt('Horário (HH:MM):');
+  const local = prompt('Local / Plataforma:');
+  if (!data && !hora && !local) return;
+  projAtual.candidatos.forEach(c => {
+    const key = `${projAtual.id}_${c.id}`;
+    if (!agenda[key]) agenda[key] = { data:'', hora:'', local:'', status:'pendente' };
+    if (data)  agenda[key].data  = data;
+    if (hora)  agenda[key].hora  = hora;
+    if (local) agenda[key].local = local;
+    agenda[key].status = 'agendado';
+  });
+  renderAgendamento();
+  toast('Horário replicado para todos os candidatos!', 'success');
+}
+
+function exportarAgenda() {
+  const rows = [['Candidato','E-mail','Curso','Data','Horário','Local','Status']];
+  projAtual.candidatos.forEach(c => {
+    const key = `${projAtual.id}_${c.id}`;
+    const ag  = agenda[key] || {};
+    rows.push([c.nome, c.email, c.curso, ag.data||'—', ag.hora||'—', ag.local||'—', ag.status||'pendente']);
+  });
+  const csv  = rows.map(r => r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = Object.assign(document.createElement('a'), {href:url, download:`agenda_${projAtual.nome.replace(/\s/g,'_')}.csv`});
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function atualizarContadorAgendamento() {
+  const pend = projAtual.candidatos.filter(c => {
+    const ag = agenda[`${projAtual.id}_${c.id}`];
+    return !ag || ag.status === 'pendente';
+  }).length;
+  const el = document.getElementById('cnt-agendamento');
+  if (el) { el.textContent = pend; el.style.display = pend > 0 ? 'inline-flex' : 'none'; }
+}
+
+// Chama renderização dos critérios quando muda projeto
+const _origOnProjetoChange = onProjetoChange;
+// patch: ao trocar projeto, também atualiza todas as tabs
+function onProjetoChange() {
+  const id = parseInt(document.getElementById('projetoSelect').value);
+  projAtual = COORD_DATA.projetos.find(p => p.id === id) || COORD_DATA.projetos[0];
+  document.getElementById('ata_proj').value = projAtual.nome;
+  renderCandidatos();
+  renderAtaResultados();
+  renderAssiduidade();
+  atualizarContadores();
+  renderReqAdmin();
+  renderReqContainer();
+  renderCriteriosContainer();
+  renderResumoField();
+  renderAgendamento();
+}
+
+/* ══ TOAST ══ */
+function toast(msg, type='success') {
+  const wrap = document.getElementById('toastWrap');
+  const el 

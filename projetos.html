@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Projetos — IFRS Bolsistas 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:          #F4F2ED;
+      --surface:     #FFFFFF;
+      --surface2:    #ECEAE3;
+      --border:      #DEDAD0;
+      --verde:       #1D5C3A;
+      --verde-vivo:  #27A85F;
+      --verde-pale:  #E8F5EE;
+      --text:        #1A1916;
+      --text-dim:    #5C5A52;
+      --text-muted:  #9E9B90;
+      --amarelo:     #C97D10;
+      --amarelo-pale:#FEF3E2;
+      --azul:        #2060B0;
+      --azul-pale:   #EBF2FD;
+      --lilas:       #6B44C9;
+      --lilas-pale:  #F0ECFB;
+      --radius:      16px;
+      --radius-sm:   10px;
+      --shadow:      0 2px 16px rgba(0,0,0,.07);
+      --shadow-md:   0 8px 32px rgba(0,0,0,.10);
+    }
+    html, body { min-height:100vh; font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); }
+
+    /* stepper */
+    .stepper-bar { background:var(--surface); border-bottom:1px solid var(--border); padding:.9rem 2rem; position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; }
+    .stepper-brand { display:flex; align-items:center; gap:.65rem; }
+    .brand-dot { width:8px; height:8px; border-radius:50%; background:var(--verde-vivo); box-shadow:0 0 8px var(--verde-vivo); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+    .brand-name { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; color:var(--verde); }
+    .steps { display:flex; align-items:center; gap:0; }
+    .step { display:flex; align-items:center; gap:.5rem; padding:.35rem .7rem; border-radius:100px; font-size:.75rem; font-weight:700; color:var(--text-muted); }
+    .step.active { background:var(--verde-pale); color:var(--verde); }
+    .step.done   { color:var(--verde-vivo); }
+    .step-num { width:22px; height:22px; border-radius:50%; border:2px solid currentColor; display:flex; align-items:center; justify-content:center; font-size:.68rem; font-weight:800; flex-shrink:0; }
+    .step.done .step-num { background:var(--verde-vivo); border-color:var(--verde-vivo); color:#fff; }
+    .step.done .step-num::after { content:'✓'; }
+    .step.done .step-label { display:none; }
+    .step-sep { width:24px; height:1px; background:var(--border); flex-shrink:0; }
+    .stepper-user { display:flex; align-items:center; gap:.5rem; font-size:.8rem; color:var(--text-dim); }
+    .user-dot { width:28px; height:28px; border-radius:50%; background:var(--verde); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; }
+
+    /* layout */
+    .layout { display:grid; grid-template-columns:1fr 320px; gap:2rem; max-width:1100px; margin:0 auto; padding:2rem; }
+
+    /* header */
+    .page-header { margin-bottom:1.75rem; grid-column:1/-1; }
+    .page-header .eyebrow { font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--verde-vivo); margin-bottom:.4rem; }
+    .page-header h1 { font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; line-height:1.2; color:var(--text); margin-bottom:.4rem; }
+    .page-header p { font-size:.88rem; color:var(--text-dim); line-height:1.55; }
+
+    /* filtros */
+    .filter-bar {
+      display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1.5rem;
+    }
+    .filter-btn {
+      padding:.45rem 1rem; border-radius:100px; border:1.5px solid var(--border);
+      background:var(--surface); font-family:'Nunito',sans-serif; font-size:.8rem;
+      font-weight:700; color:var(--text-dim); cursor:pointer; transition:all .15s;
+      display:flex; align-items:center; gap:.4rem;
+    }
+    .filter-btn:hover { border-color:var(--verde); color:var(--verde); }
+    .filter-btn.active { background:var(--verde); color:#fff; border-color:var(--verde); }
+    .filter-count { background:rgba(255,255,255,.25); border-radius:100px; padding:.05rem .4rem; font-size:.68rem; }
+    .filter-btn:not(.active) .filter-count { background:var(--surface2); color:var(--text-muted); }
+
+    /* lista de projetos */
+    .projetos-list { display:flex; flex-direction:column; gap:.85rem; }
+
+    /* card do projeto */
+    .proj-card {
+      background:var(--surface); border:1.5px solid var(--border);
+      border-radius:var(--radius); overflow:hidden;
+      box-shadow:var(--shadow); transition:all .2s; cursor:pointer;
+    }
+    .proj-card:hover { border-color:var(--verde); box-shadow:var(--shadow-md); transform:translateY(-1px); }
+    .proj-card.selected { border-color:var(--verde-vivo); box-shadow:0 0 0 3px rgba(39,168,95,.15); }
+    .proj-card.expanded .proj-body { display:block; }
+
+    .proj-header {
+      display:flex; align-items:flex-start; justify-content:space-between;
+      padding:1.1rem 1.25rem; gap:1rem;
+    }
+    .proj-header-left { flex:1; min-width:0; }
+    .proj-seg-badge {
+      display:inline-flex; align-items:center; gap:.35rem;
+      padding:.2rem .65rem; border-radius:100px; font-size:.68rem; font-weight:800;
+      text-transform:uppercase; letter-spacing:.06em; margin-bottom:.5rem;
+    }
+    .seg-ensino      { background:var(--azul-pale);   color:var(--azul); }
+    .seg-pesquisa    { background:var(--lilas-pale);  color:var(--lilas); }
+    .seg-extensao    { background:var(--verde-pale);  color:var(--verde); }
+    .seg-indissociaveis { background:var(--amarelo-pale); color:var(--amarelo); }
+
+    .proj-nome { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; line-height:1.3; color:var(--text); margin-bottom:.4rem; }
+    .proj-coord { font-size:.8rem; color:var(--text-muted); }
+    .proj-coord strong { color:var(--text-dim); font-weight:600; }
+
+    .proj-header-right { display:flex; flex-direction:column; align-items:flex-end; gap:.5rem; flex-shrink:0; }
+    .proj-bolsas { display:flex; flex-direction:column; gap:.25rem; align-items:flex-end; }
+    .bolsa-chip {
+      display:inline-flex; align-items:center; gap:.3rem;
+      background:var(--verde-pale); border:1px solid rgba(29,92,58,.12);
+      border-radius:8px; padding:.25rem .65rem;
+      font-family:'DM Mono',monospace; font-size:.75rem; color:var(--verde); font-weight:500;
+    }
+    .proj-expand-btn {
+      background:none; border:none; color:var(--text-muted); cursor:pointer;
+      font-size:.75rem; display:flex; align-items:center; gap:.3rem;
+      padding:.3rem .5rem; border-radius:6px; transition:all .15s; white-space:nowrap;
+    }
+    .proj-expand-btn:hover { background:var(--surface2); color:var(--text); }
+    .proj-chevron { transition:transform .2s; display:inline-block; }
+    .proj-card.expanded .proj-chevron { transform:rotate(180deg); }
+
+    /* body expandido */
+    .proj-body { display:none; border-top:1px solid var(--border); padding:1.25rem; }
+    .proj-section { margin-bottom:1rem; }
+    .proj-section:last-child { margin-bottom:0; }
+    .proj-section-label { font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--text-muted); margin-bottom:.5rem; }
+    .proj-section-text { font-size:.87rem; color:var(--text-dim); line-height:1.6; }
+
+    .criterios-list { display:flex; flex-direction:column; gap:.4rem; }
+    .criterio-item {
+      display:flex; align-items:center; justify-content:space-between;
+      background:var(--bg); border-radius:var(--radius-sm); padding:.5rem .85rem;
+      font-size:.84rem;
+    }
+    .criterio-desc { color:var(--text-dim); }
+    .criterio-pts { font-family:'DM Mono',monospace; font-weight:500; color:var(--verde); font-size:.82rem; }
+
+    .forma-badge {
+      display:inline-flex; align-items:center; gap:.35rem;
+      padding:.25rem .7rem; border-radius:6px;
+      font-size:.75rem; font-weight:700;
+      background:var(--surface2); color:var(--text-dim);
+    }
+
+    .proj-footer {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:.9rem 1.25rem; border-top:1px solid var(--border);
+      background:var(--bg);
+    }
+    .proj-footer-info { font-size:.78rem; color:var(--text-muted); }
+    .btn-select {
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.55rem 1.2rem; border-radius:var(--radius-sm);
+      font-family:'Nunito',sans-serif; font-size:.85rem; font-weight:700;
+      cursor:pointer; transition:all .15s; border:1.5px solid;
+    }
+    .btn-select-add { background:var(--verde); color:#fff; border-color:var(--verde); }
+    .btn-select-add:hover { background:#155230; }
+    .btn-select-rem { background:var(--verm-pale,#FDEAEA); color:var(--vermelho,#C0392B); border-color:rgba(192,57,43,.3); }
+    .btn-select-rem:hover { background:#fad5d5; }
+
+    /* sidebar — seleção */
+    .sidebar { position:sticky; top:80px; }
+    .selecao-card {
+      background:var(--surface); border:1.5px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow);
+      margin-bottom:1rem;
+    }
+    .selecao-card h3 { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; margin-bottom:.25rem; }
+    .selecao-card .sub { font-size:.78rem; color:var(--text-muted); margin-bottom:1.25rem; }
+
+    .selecao-slot {
+      display:flex; align-items:center; gap:.75rem;
+      padding:.65rem .85rem; border-radius:var(--radius-sm);
+      border:1.5px dashed var(--border); margin-bottom:.6rem;
+      transition:all .2s; min-height:54px;
+    }
+    .selecao-slot.filled { border-style:solid; border-color:var(--verde); background:var(--verde-pale); }
+    .slot-num { width:24px; height:24px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:800; color:var(--text-muted); flex-shrink:0; }
+    .selecao-slot.filled .slot-num { background:var(--verde-vivo); border-color:var(--verde-vivo); color:#fff; }
+    .slot-info { flex:1; min-width:0; }
+    .slot-nome { font-size:.82rem; font-weight:700; color:var(--verde); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .slot-seg  { font-size:.72rem; color:var(--text-muted); }
+    .slot-empty { font-size:.82rem; color:var(--text-muted); font-style:italic; }
+    .slot-rm { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1rem; padding:.2rem; line-height:1; transition:color .15s; }
+    .slot-rm:hover { color:var(--vermelho,#C0392B); }
+
+    .contador {
+      text-align:center; margin:1rem 0;
+      font-size:.78rem; color:var(--text-muted);
+    }
+    .contador strong { color:var(--verde); font-family:'DM Mono',monospace; font-size:.9rem; }
+
+    .btn-avancar {
+      width:100%; padding:.85rem; border:none; border-radius:var(--radius-sm);
+      background:var(--verde); color:#fff;
+      font-family:'Playfair Display',serif; font-size:1rem; font-weight:700;
+      cursor:pointer; transition:all .2s; box-shadow:0 4px 16px rgba(29,92,58,.2);
+    }
+    .btn-avancar:hover:not(:disabled) { background:#155230; transform:translateY(-1px); }
+    .btn-avancar:disabled { background:var(--border); color:var(--text-muted); cursor:not-allowed; box-shadow:none; }
+
+    .btn-voltar { width:100%; padding:.65rem; background:none; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-family:'Nunito',sans-serif; font-size:.85rem; font-weight:700; color:var(--text-dim); cursor:pointer; transition:all .15s; margin-top:.6rem; }
+    .btn-voltar:hover { background:var(--surface2); }
+
+    .empty-state { text-align:center; padding:3rem 1rem; color:var(--text-muted); }
+    .empty-state .ico { font-size:2.5rem; margin-bottom:.75rem; }
+
+    /* toast */
+    .toast-wrap { position:fixed; bottom:1.5rem; right:1.5rem; z-index:300; display:flex; flex-direction:column; gap:.5rem; }
+    .toast { display:flex; align-items:center; gap:.75rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:.8rem 1.1rem; font-size:.85rem; box-shadow:var(--shadow-md); animation:slideIn .3s ease both; min-width:260px; }
+    @keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+    .toast.warn { border-left:3px solid var(--amarelo); }
+    .toast.ok   { border-left:3px solid var(--verde-vivo); }
+
+    @media(max-width:820px) {
+      .layout { grid-template-columns:1fr; }
+      .sidebar { position:static; }
+      .steps .step-label { display:none; }
+      .stepper-bar { padding:.75rem 1rem; }
+      .layout { padding:1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- STEPPER -->
+<header class="stepper-bar">
+  <div class="stepper-brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">IFRS Rio Grande</span>
+  </div>
+  <div class="steps">
+    <div class="step done"><div class="step-num"></div><span class="step-label">Acesso</span></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num"></div><span class="step-label">Edital</span></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num"></div><span class="step-label">Dados</span></div>
+    <div class="step-sep"></div>
+    <div class="step active"><div class="step-num">4</div><span class="step-label">Projetos</span></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num">5</div><span class="step-label">Documentos</span></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num">6</div><span class="step-label">Confirmação</span></div>
+  </div>
+  <div class="stepper-user">
+    <div class="user-dot" id="userDot">?</div>
+    <span id="userEmailDisplay">—</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <div class="page-header">
+    <div class="eyebrow">Passo 4 de 6</div>
+    <h1>Escolha seus projetos</h1>
+    <p>Selecione até <strong>3 projetos</strong> de seu interesse. Clique em um card para ver todos os detalhes antes de escolher.</p>
+  </div>
+
+  <!-- coluna principal -->
+  <div>
+    <div class="filter-bar" id="filterBar"></div>
+    <div class="projetos-list" id="projetosList"></div>
+  </div>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="selecao-card">
+      <h3>Minha seleção</h3>
+      <div class="sub">Você pode escolher até 3 projetos</div>
+
+      <div id="slots"></div>
+
+      <div class="contador">
+        <strong id="cntNum">0</strong> / 3 projetos selecionados
+      </div>
+
+      <button class="btn-avancar" id="btnAvancar" disabled onclick="avancar()">
+        Continuar → Documentos
+      </button>
+      <button class="btn-voltar" onclick="history.back()">← Voltar</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* guard */
+const userEmail = sessionStorage.getItem('user_email');
+if (!userEmail) location.href = 'login.html';
+if (!sessionStorage.getItem('ciencia_edital')) location.href = 'edital.html';
+if (!sessionStorage.getItem('dados_pessoais')) location.href = 'dados.html';
+
+document.getElementById('userEmailDisplay').textContent = userEmail;
+document.getElementById('userDot').textContent = (sessionStorage.getItem('user_name') || userEmail)[0].toUpperCase();
+
+/* ── DADOS DOS PROJETOS
+   Em produção: buscar do localStorage('edital_publicado').projetos
+   ou via Apps Script do Google Sheets
+── */
+let editalData = {};
+try { editalData = JSON.parse(localStorage.getItem('edital_publicado') || '{}'); } catch(e){}
+
+const VALORES = { '4':175, '8':350, '12':525, '16':700 };
+const SEG_LABEL = { ensino:'Ensino', pesquisa:'Pesquisa', extensao:'Extensão', indissociaveis:'Indissociáveis' };
+const SEG_CLASS = { ensino:'seg-ensino', pesquisa:'seg-pesquisa', extensao:'seg-extensao', indissociaveis:'seg-indissociaveis' };
+
+const PROJETOS = editalData.projetos && editalData.projetos.length ? editalData.projetos : [
+  { id:1, nome:'Monitoria de Cálculo I', seg:'ensino', coord:'Prof. Ana Lima', email:'ana.lima@riogrande.ifrs.edu.br', bolsas:[{carga:'8',qtd:2},{carga:'4',qtd:1}], req:'Estar cursando Engenharia a partir do 3º semestre. Ter cursado Cálculo I.', criterios:[{desc:'Histórico acadêmico',pts:4},{desc:'Entrevista',pts:6}], forma:'presencial' },
+  { id:2, nome:'Iniciação Científica em Inteligência Artificial', seg:'pesquisa', coord:'Prof. Bruno Melo', email:'bruno.melo@riogrande.ifrs.edu.br', bolsas:[{carga:'12',qtd:1}], req:'Conhecimento básico em Python. Disponibilidade de 12h semanais.', criterios:[{desc:'Carta de intenção',pts:3},{desc:'Currículo Lattes',pts:3},{desc:'Entrevista',pts:4}], forma:'remota' },
+  { id:3, nome:'Extensão Comunitária Digital', seg:'extensao', coord:'Profa. Carla Souza', email:'carla.souza@riogrande.ifrs.edu.br', bolsas:[{carga:'8',qtd:3}], req:'Disponibilidade aos sábados pela manhã. Sem restrição de curso.', criterios:[{desc:'Portfólio',pts:5},{desc:'Entrevista',pts:5}], forma:'hibrida' },
+  { id:4, nome:'Sustentabilidade: Ensino, Pesquisa e Extensão', seg:'indissociaveis', coord:'Prof. Diego Paz', email:'diego.paz@riogrande.ifrs.edu.br', bolsas:[{carga:'16',qtd:1},{carga:'8',qtd:1}], req:'Interesse em temas de sustentabilidade e meio ambiente. Sem restrição de curso.', criterios:[{desc:'Carta de intenção',pts:4},{desc:'Entrevista presencial',pts:6}], forma:'presencial' },
+  { id:5, nome:'Monitoria de Física Geral', seg:'ensino', coord:'Prof. Eduardo Lins', email:'e.lins@riogrande.ifrs.edu.br', bolsas:[{carga:'8',qtd:2}], req:'Ter cursado Física I com nota ≥ 6. Estar no mínimo no 2º semestre.', criterios:[{desc:'Histórico acadêmico',pts:5},{desc:'Entrevista',pts:5}], forma:'presencial' },
+  { id:6, nome:'Pesquisa em Energias Renováveis', seg:'pesquisa', coord:'Profa. Fernanda Costa', email:'f.costa@riogrande.ifrs.edu.br', bolsas:[{carga:'12',qtd:1},{carga:'8',qtd:1}], req:'Cursando Engenharia Elétrica ou afins. Interesse em energia solar/eólica.', criterios:[{desc:'Currículo Lattes',pts:4},{desc:'Carta de intenção',pts:3},{desc:'Entrevista',pts:3}], forma:'remota' },
+];
+
+let filtroAtivo = 'todos';
+let selecionados = []; // array de ids
+
+/* ── FILTROS ── */
+function buildFilters() {
+  const segs = ['todos', ...new Set(PROJETOS.map(p => p.seg))];
+  const bar  = document.getElementById('filterBar');
+  bar.innerHTML = segs.map(s => {
+    const count = s === 'todos' ? PROJETOS.length : PROJETOS.filter(p=>p.seg===s).length;
+    const label = s === 'todos' ? 'Todos' : SEG_LABEL[s] || s;
+    return `<button class="filter-btn ${s==='todos'?'active':''}" onclick="setFiltro('${s}',this)">
+      ${label} <span class="filter-count">${count}</span>
+    </button>`;
+  }).join('');
+}
+
+function setFiltro(seg, btn) {
+  filtroAtivo = seg;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProjetos();
+}
+
+/* ── PROJETOS ── */
+function renderProjetos() {
+  const list = filtroAtivo === 'todos' ? PROJETOS : PROJETOS.filter(p => p.seg === filtroAtivo);
+  const wrap = document.getElementById('projetosList');
+
+  if (!list.length) {
+    wrap.innerHTML = `<div class="empty-state"><div class="ico">📂</div>Nenhum projeto neste segmento.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = list.map(p => {
+    const isSel = selecionados.includes(p.id);
+    const bolsasHtml = (p.bolsas||[]).map(b =>
+      `<span class="bolsa-chip">${b.qtd}× ${b.carga}h/sem · R$${VALORES[b.carga]||'?'}</span>`
+    ).join('');
+    const criteriosHtml = (p.criterios||[]).map(c =>
+      `<div class="criterio-item"><span class="criterio-desc">${c.desc}</span><span class="criterio-pts">${c.pts} pts</span></div>`
+    ).join('');
+    const formaMap = { presencial:'🏫 Presencial', remota:'💻 Remota', hibrida:'🔀 Híbrida' };
+
+    return `
+    <div class="proj-card ${isSel?'selected':''}" id="card-${p.id}">
+      <div class="proj-header">
+        <div class="proj-header-left">
+          <div class="proj-seg-badge ${SEG_CLASS[p.seg]}">${SEG_LABEL[p.seg]||p.seg}</div>
+          <div class="proj-nome">${p.nome}</div>
+          <div class="proj-coord">Coordenador: <strong>${p.coord}</strong></div>
+        </div>
+        <div class="proj-header-right">
+          <div class="proj-bolsas">${bolsasHtml}</div>
+          <button class="proj-expand-btn" onclick="toggleExpand(${p.id},event)">
+            Detalhes <span class="proj-chevron">▾</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="proj-body">
+        <div class="proj-section">
+          <div class="proj-section-label">Requisitos para candidatura</div>
+          <div class="proj-section-text">${p.req || 'Não especificado.'}</div>
+        </div>
+        <div class="proj-section">
+          <div class="proj-section-label">Critérios de seleção (total: 10 pts)</div>
+          <div class="criterios-list">${criteriosHtml}</div>
+        </div>
+        <div class="proj-section">
+          <div class="proj-section-label">Forma de seleção</div>
+          <span class="forma-badge">${formaMap[p.forma]||p.forma}</span>
+        </div>
+        <div class="proj-section">
+          <div class="proj-section-label">Contato do coordenador</div>
+          <div class="proj-section-text">${p.email}</div>
+        </div>
+      </div>
+
+      <div class="proj-footer">
+        <span class="proj-footer-info">
+          ${(p.bolsas||[]).reduce((s,b)=>s+b.qtd,0)} vaga(s) disponível(is)
+        </span>
+        <button class="btn-select ${isSel?'btn-select-rem':'btn-select-add'}"
+          onclick="toggleSelect(${p.id},event)">
+          ${isSel ? '✕ Remover' : '+ Selecionar'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleExpand(id, e) {
+  e.stopPropagation();
+  const card = document.getElementById('card-' + id);
+  card.classList.toggle('expanded');
+}
+
+function toggleSelect(id, e) {
+  e.stopPropagation();
+  if (selecionados.includes(id)) {
+    selecionados = selecionados.filter(x => x !== id);
+  } else {
+    if (selecionados.length >= 3) {
+      toast('Você já selecionou 3 projetos. Remova um para adicionar outro.', 'warn');
+      return;
+    }
+    selecionados.push(id);
+    toast('Projeto adicionado à sua seleção!', 'ok');
+  }
+  renderProjetos();
+  renderSlots();
+}
+
+/* ── SIDEBAR SLOTS ── */
+function renderSlots() {
+  const wrap = document.getElementById('slots');
+  wrap.innerHTML = [0,1,2].map(i => {
+    const proj = PROJETOS.find(p => p.id === selecionados[i]);
+    if (proj) return `
+      <div class="selecao-slot filled">
+        <div class="slot-num">${i+1}</div>
+        <div class="slot-info">
+          <div class="slot-nome">${proj.nome}</div>
+          <div class="slot-seg">${SEG_LABEL[proj.seg]||proj.seg}</div>
+        </div>
+        <button class="slot-rm" onclick="toggleSelect(${proj.id},event)" title="Remover">×</button>
+      </div>`;
+    return `
+      <div class="selecao-slot">
+        <div class="slot-num">${i+1}</div>
+        <span class="slot-empty">Projeto ${i+1} não selecionado</span>
+      </div>`;
+  }).join('');
+
+  document.getElementById('cntNum').textContent = selecionados.length;
+  document.getElementById('btnAvancar').disabled = selecionados.length === 0;
+}
+
+/* ── AVANÇAR ── */
+function avancar() {
+  if (!selecionados.length) { toast('Selecione ao menos 1 projeto.','warn'); return; }
+  sessionStorage.setItem('projetos_selecionados', JSON.stringify(selecionados));
+  window.location.href = 'documentos.html';
+}
+
+/* ── INIT ── */
+buildFilters();
+renderProjetos();
+renderSlots();
+
+function toast(msg, type='ok') {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='warn'?'⚠️':'✅'}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — Gestão do Edital | IFRS Rio Grande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0f1117;
+      --surface:   #181c27;
+      --surface2:  #1e2334;
+      --border:    rgba(255,255,255,.07);
+      --border2:   rgba(255,255,255,.12);
+      --verde:     #00C968;
+      --verde-dim: rgba(0,201,104,.15);
+      --verde-d:   #009f52;
+      --amarelo:   #F5C842;
+      --vermelho:  #FF5C5C;
+      --text:      #e8eaf0;
+      --text-dim:  #7a80a0;
+      --text-muted:#4a5070;
+      --radius:    14px;
+      --radius-sm: 8px;
+    }
+    html, body { height: 100%; font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); }
+
+    /* ── TELA DE LOGIN ── */
+    #loginScreen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg);
+      position: relative; overflow: hidden;
+    }
+    #loginScreen::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(0,201,104,.08), transparent 60%);
+      pointer-events: none;
+    }
+    .login-card {
+      width: 100%; max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 24px;
+      padding: 2.5rem;
+      position: relative; z-index: 1;
+      box-shadow: 0 32px 80px rgba(0,0,0,.5);
+      animation: fadeUp .5s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+    .login-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--verde-dim);
+      border: 1px solid rgba(0,201,104,.25);
+      border-radius: 100px; padding: .3rem .8rem;
+      font-size: .7rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--verde);
+      margin-bottom: 1.5rem;
+    }
+    .login-card h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.9rem; font-weight: 400;
+      line-height: 1.2; margin-bottom: .5rem; color: var(--text);
+    }
+    .login-card h1 em { font-style: italic; color: var(--verde); }
+    .login-card p { font-size: .88rem; color: var(--text-dim); margin-bottom: 2rem; line-height: 1.5; }
+
+    .lfield { margin-bottom: 1rem; }
+    .lfield label { display:block; font-size:.78rem; font-weight:500; color:var(--text-dim); margin-bottom:.4rem; letter-spacing:.04em; text-transform:uppercase; }
+    .lfield input {
+      width:100%; padding:.8rem 1rem;
+      background: var(--surface2); border: 1px solid var(--border2);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: 'Outfit', sans-serif; font-size:.92rem; outline:none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .lfield input:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(0,201,104,.1); }
+    .lfield input::placeholder { color: var(--text-muted); }
+
+    .lerror { font-size:.78rem; color:var(--vermelho); margin-top:.4rem; display:none; }
+    .lerror.show { display:block; }
+
+    .btn-login {
+      width:100%; padding:.9rem; border:none; border-radius:var(--radius-sm);
+      background: var(--verde); color: #000;
+      font-family:'Outfit',sans-serif; font-size:.95rem; font-weight:700;
+      cursor:pointer; letter-spacing:.02em;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(0,201,104,.3); margin-top:.5rem;
+    }
+    .btn-login:hover { background:#00e877; transform:translateY(-1px); box-shadow:0 6px 28px rgba(0,201,104,.4); }
+    .btn-login:active { transform:translateY(0); }
+
+    /* ── APP PRINCIPAL ── */
+    #appScreen { display:none; min-height:100vh; }
+
+    /* sidebar */
+    .layout { display:grid; grid-template-columns:260px 1fr; min-height:100vh; }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display:flex; flex-direction:column;
+      padding: 1.5rem 0;
+      position: sticky; top:0; height:100vh; overflow-y:auto;
+    }
+    .sidebar-brand {
+      padding: 0 1.5rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+    .sidebar-brand .badge {
+      font-size:.65rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+      color:var(--verde); margin-bottom:.3rem;
+    }
+    .sidebar-brand h2 {
+      font-family:'Instrument Serif',serif; font-size:1.1rem; font-weight:400; color:var(--text);
+    }
+    .sidebar-brand .sub { font-size:.75rem; color:var(--text-muted); margin-top:.2rem; }
+
+    .nav-section { padding: 0 .75rem; margin-bottom:.5rem; }
+    .nav-label {
+      font-size:.65rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+      color:var(--text-muted); padding:.5rem .75rem; margin-bottom:.2rem;
+    }
+    .nav-item {
+      display:flex; align-items:center; gap:.7rem;
+      padding:.65rem .75rem; border-radius:var(--radius-sm);
+      font-size:.88rem; font-weight:500; color:var(--text-dim);
+      cursor:pointer; transition:all .15s; border:none; background:none; width:100%; text-align:left;
+    }
+    .nav-item:hover { background:var(--surface2); color:var(--text); }
+    .nav-item.active { background:var(--verde-dim); color:var(--verde); }
+    .nav-item .icon { width:18px; height:18px; opacity:.7; flex-shrink:0; }
+    .nav-item.active .icon { opacity:1; }
+
+    .sidebar-footer {
+      margin-top:auto; padding:1rem 1.5rem 0;
+      border-top:1px solid var(--border);
+    }
+    .user-chip {
+      display:flex; align-items:center; gap:.7rem;
+      padding:.6rem .75rem; border-radius:var(--radius-sm);
+    }
+    .user-avatar {
+      width:32px; height:32px; border-radius:50%;
+      background: var(--verde-dim); border:1px solid rgba(0,201,104,.3);
+      display:flex; align-items:center; justify-content:center;
+      font-size:.8rem; font-weight:700; color:var(--verde); flex-shrink:0;
+    }
+    .user-info .name { font-size:.82rem; font-weight:600; color:var(--text); }
+    .user-info .role { font-size:.72rem; color:var(--text-muted); }
+    .btn-logout {
+      margin-top:.75rem; width:100%; padding:.55rem; border:1px solid var(--border2);
+      border-radius:var(--radius-sm); background:none; color:var(--text-dim);
+      font-family:'Outfit',sans-serif; font-size:.8rem; cursor:pointer; transition:all .15s;
+    }
+    .btn-logout:hover { background:rgba(255,92,92,.1); color:var(--vermelho); border-color:rgba(255,92,92,.2); }
+
+    /* main */
+    .main { padding:2rem 2.5rem; overflow-y:auto; }
+
+    .page-header {
+      display:flex; align-items:flex-start; justify-content:space-between;
+      margin-bottom:2rem; padding-bottom:1.5rem; border-bottom:1px solid var(--border);
+    }
+    .page-header h2 {
+      font-family:'Instrument Serif',serif; font-size:1.8rem; font-weight:400; color:var(--text);
+    }
+    .page-header p { font-size:.85rem; color:var(--text-dim); margin-top:.3rem; }
+
+    .header-actions { display:flex; gap:.75rem; align-items:center; }
+
+    /* status badge */
+    .status-badge {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.35rem .85rem; border-radius:100px; font-size:.75rem; font-weight:600;
+    }
+    .status-badge.rascunho { background:rgba(245,200,66,.1); color:var(--amarelo); border:1px solid rgba(245,200,66,.2); }
+    .status-badge.publicado { background:var(--verde-dim); color:var(--verde); border:1px solid rgba(0,201,104,.25); }
+    .status-dot { width:6px; height:6px; border-radius:50%; background:currentColor; animation:pulse 2s infinite; }
+
+    /* botões */
+    .btn { display:inline-flex; align-items:center; gap:.5rem; padding:.6rem 1.1rem; border-radius:var(--radius-sm); font-family:'Outfit',sans-serif; font-size:.85rem; font-weight:600; cursor:pointer; transition:all .15s; border:none; }
+    .btn-ghost { background:var(--surface2); color:var(--text-dim); border:1px solid var(--border2); }
+    .btn-ghost:hover { background:var(--surface); color:var(--text); }
+    .btn-primary { background:var(--verde); color:#000; box-shadow:0 2px 12px rgba(0,201,104,.25); }
+    .btn-primary:hover { background:#00e877; transform:translateY(-1px); }
+    .btn-danger { background:rgba(255,92,92,.1); color:var(--vermelho); border:1px solid rgba(255,92,92,.2); }
+    .btn-danger:hover { background:rgba(255,92,92,.2); }
+    .btn-yellow { background:rgba(245,200,66,.1); color:var(--amarelo); border:1px solid rgba(245,200,66,.2); }
+    .btn-yellow:hover { background:rgba(245,200,66,.2); }
+
+    /* tabs */
+    .tabs { display:flex; gap:.25rem; border-bottom:1px solid var(--border); margin-bottom:2rem; }
+    .tab {
+      padding:.65rem 1.2rem; border:none; background:none;
+      font-family:'Outfit',sans-serif; font-size:.88rem; font-weight:500;
+      color:var(--text-muted); cursor:pointer; border-bottom:2px solid transparent;
+      transition:all .15s; margin-bottom:-1px;
+    }
+    .tab:hover { color:var(--text); }
+    .tab.active { color:var(--verde); border-bottom-color:var(--verde); }
+
+    /* cards */
+    .card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.5rem; margin-bottom:1.25rem;
+    }
+    .card-header {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:1.25rem;
+    }
+    .card-title { font-size:.95rem; font-weight:600; color:var(--text); }
+    .card-sub { font-size:.78rem; color:var(--text-muted); margin-top:.2rem; }
+
+    /* grid de campos */
+    .fields-grid { display:grid; gap:1rem; }
+    .fields-grid.cols-2 { grid-template-columns:1fr 1fr; }
+    .fields-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+
+    .field { display:flex; flex-direction:column; gap:.4rem; }
+    .field label { font-size:.75rem; font-weight:600; color:var(--text-dim); letter-spacing:.06em; text-transform:uppercase; }
+    .field input, .field select, .field textarea {
+      padding:.7rem .9rem;
+      background:var(--surface2); border:1px solid var(--border2);
+      border-radius:var(--radius-sm); color:var(--text);
+      font-family:'Outfit',sans-serif; font-size:.9rem; outline:none;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color:var(--verde); box-shadow:0 0 0 3px rgba(0,201,104,.1);
+    }
+    .field select option { background:var(--surface2); }
+    .field textarea { resize:vertical; min-height:80px; }
+    .field input::placeholder, .field textarea::placeholder { color:var(--text-muted); }
+
+    /* tabela de projetos */
+    .proj-table { width:100%; border-collapse:collapse; }
+    .proj-table th {
+      text-align:left; padding:.6rem 1rem; font-size:.7rem; font-weight:600;
+      text-transform:uppercase; letter-spacing:.08em; color:var(--text-muted);
+      border-bottom:1px solid var(--border); background:var(--surface2);
+    }
+    .proj-table td {
+      padding:.8rem 1rem; font-size:.87rem; border-bottom:1px solid var(--border);
+      vertical-align:middle;
+    }
+    .proj-table tr:last-child td { border-bottom:none; }
+    .proj-table tr:hover td { background:rgba(255,255,255,.02); }
+    .proj-seg {
+      display:inline-block; padding:.2rem .65rem; border-radius:100px;
+      font-size:.7rem; font-weight:600; letter-spacing:.05em;
+    }
+    .seg-ensino      { background:rgba(99,179,237,.12); color:#63b3ed; }
+    .seg-pesquisa    { background:rgba(154,117,230,.12); color:#9a75e6; }
+    .seg-extensao    { background:rgba(0,201,104,.12); color:var(--verde); }
+    .seg-indissoc    { background:rgba(245,200,66,.12); color:var(--amarelo); }
+
+    /* cronograma */
+    .crono-row {
+      display:grid; grid-template-columns:1fr 180px 200px 36px;
+      gap:1rem; align-items:center; padding:.75rem 0;
+      border-bottom:1px solid var(--border);
+    }
+    .crono-row:last-child { border-bottom:none; }
+    .crono-label { font-size:.88rem; color:var(--text); font-weight:500; }
+    .crono-resp { font-size:.78rem; color:var(--text-muted); }
+    .crono-add-row {
+      display:flex; align-items:center; justify-content:center;
+      padding:.75rem 0; border-top:1px dashed var(--border2); margin-top:.25rem;
+    }
+    .btn-crono-add {
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.5rem 1rem; border-radius:var(--radius-sm);
+      background:var(--verde-dim); border:1px solid rgba(0,201,104,.25);
+      color:var(--verde); font-family:'Outfit',sans-serif; font-size:.82rem;
+      font-weight:600; cursor:pointer; transition:all .15s;
+    }
+    .btn-crono-add:hover { background:rgba(0,201,104,.25); }
+    .btn-crono-del {
+      width:30px; height:30px; border-radius:6px; border:none;
+      background:rgba(255,92,92,.08); color:var(--vermelho);
+      font-size:1rem; cursor:pointer; transition:all .15s;
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .btn-crono-del:hover { background:rgba(255,92,92,.2); }
+
+    /* modal */
+    .modal-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.7);
+      backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center;
+      z-index:200; opacity:0; pointer-events:none; transition:opacity .2s;
+    }
+    .modal-overlay.open { opacity:1; pointer-events:auto; }
+    .modal-box {
+      background:var(--surface); border:1px solid var(--border2);
+      border-radius:20px; padding:2rem; width:90%; max-width:580px;
+      max-height:90vh; overflow-y:auto;
+      transform:scale(.95); transition:transform .2s;
+      box-shadow:0 32px 80px rgba(0,0,0,.6);
+    }
+    .modal-overlay.open .modal-box { transform:scale(1); }
+    .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; }
+    .modal-header h3 { font-family:'Instrument Serif',serif; font-size:1.3rem; font-weight:400; }
+    .btn-close { background:none; border:none; color:var(--text-dim); cursor:pointer; font-size:1.3rem; line-height:1; padding:.2rem; }
+    .btn-close:hover { color:var(--text); }
+    .modal-footer { display:flex; gap:.75rem; justify-content:flex-end; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border); }
+
+    /* toast */
+    .toast-wrap { position:fixed; bottom:1.5rem; right:1.5rem; z-index:300; display:flex; flex-direction:column; gap:.5rem; }
+    .toast {
+      display:flex; align-items:center; gap:.75rem;
+      background:var(--surface); border:1px solid var(--border2);
+      border-radius:var(--radius-sm); padding:.8rem 1.1rem;
+      font-size:.85rem; box-shadow:0 8px 32px rgba(0,0,0,.4);
+      animation:slideIn .3s ease both;
+      min-width:260px;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+    .toast.success { border-left:3px solid var(--verde); }
+    .toast.error   { border-left:3px solid var(--vermelho); }
+    .toast.info    { border-left:3px solid var(--amarelo); }
+
+    /* duplicar modal */
+    .dup-card {
+      background:var(--surface2); border:1px solid var(--border2);
+      border-radius:var(--radius-sm); padding:1rem 1.25rem;
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:.75rem; cursor:pointer; transition:border-color .15s;
+    }
+    .dup-card:hover { border-color:var(--verde); }
+    .dup-card.selected { border-color:var(--verde); background:var(--verde-dim); }
+    .dup-year { font-family:'DM Mono',monospace; font-size:1.2rem; font-weight:500; color:var(--verde); }
+    .dup-info { font-size:.78rem; color:var(--text-muted); }
+
+    /* empty state */
+    .empty {
+      text-align:center; padding:3rem 1rem;
+      color:var(--text-muted); font-size:.9rem;
+    }
+    .empty .ico { font-size:2.5rem; margin-bottom:.75rem; }
+
+    /* tab panels */
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* tag carga horária */
+    .tag {
+      display:inline-block; padding:.2rem .6rem; border-radius:6px;
+      font-family:'DM Mono',monospace; font-size:.75rem;
+      background:var(--surface2); color:var(--text-dim); border:1px solid var(--border);
+    }
+
+    /* bolsas múltiplas */
+    .bolsa-row {
+      display:grid; grid-template-columns:1fr 1fr 36px;
+      gap:.6rem; align-items:end; margin-bottom:.5rem;
+    }
+    .btn-bolsa-add {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.45rem .9rem; border-radius:var(--radius-sm);
+      background:var(--verde-dim); border:1px solid rgba(0,201,104,.25);
+      color:var(--verde); font-family:'Outfit',sans-serif; font-size:.8rem;
+      font-weight:600; cursor:pointer; transition:all .15s; margin-top:.4rem;
+    }
+    .btn-bolsa-add:hover { background:rgba(0,201,104,.25); }
+    .btn-bolsa-del {
+      width:30px; height:30px; border-radius:6px; border:none;
+      background:rgba(255,92,92,.08); color:var(--vermelho);
+      font-size:1rem; cursor:pointer; transition:all .15s;
+      display:flex; align-items:center; justify-content:center;
+      align-self:end; margin-bottom:0;
+    }
+    .btn-bolsa-del:hover { background:rgba(255,92,92,.2); }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     TELA DE LOGIN
+═══════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-badge">
+      <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>
+      Área Restrita
+    </div>
+    <h1>Painel de<br><em>Gestão</em> do Edital</h1>
+    <p>Acesso exclusivo para a Direção do IFRS Campus Rio Grande.</p>
+
+    <div class="lfield">
+      <label>E-mail institucional</label>
+      <input type="email" id="loginEmail" placeholder="direcao@riogrande.ifrs.edu.br" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="lfield">
+      <label>Senha</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <div class="lerror" id="loginError">E-mail não autorizado ou senha incorreta.</div>
+    </div>
+    <button class="btn-login" onclick="doLogin()">Entrar no painel →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     APP PRINCIPAL
+═══════════════════════════════════════════ -->
+<div id="appScreen">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="badge">IFRS · Admin</div>
+        <h2>Gestão do Edital</h2>
+        <div class="sub" id="sbEditalLabel">Edital 06/2026</div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Configuração</div>
+        <button class="nav-item active" onclick="showPage('edital',this)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M8 8h5M8 16h3"/></svg>
+          Dados do Edital
+        </button>
+        <button class="nav-item" onclick="showPage('cronograma',this)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Cronograma
+        </button>
+        <button class="nav-item" onclick="showPage('projetos',this)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Projetos
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Operação</div>
+        <button class="nav-item" onclick="showPage('inscricoes',this)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Inscrições
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Ferramentas</div>
+        <button class="nav-item" onclick="openDuplicar()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Duplicar Edital
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="userAvatarSB">D</div>
+          <div class="user-info">
+            <div class="name" id="userNameSB">Direção</div>
+            <div class="role">Administrador</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Sair do painel</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- ── PÁGINA: DADOS DO EDITAL ── -->
+      <div id="page-edital" class="tab-panel active">
+        <div class="page-header">
+          <div>
+            <h2>Dados do Edital</h2>
+            <p>Informações gerais publicadas no portal do candidato.</p>
+          </div>
+          <div class="header-actions">
+            <span class="status-badge rascunho" id="statusBadge">
+              <span class="status-dot"></span> Rascunho
+            </span>
+            <button class="btn btn-ghost" onclick="saveRascunho()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Salvar rascunho
+            </button>
+            <button class="btn btn-primary" onclick="publishEdital()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Publicar edital
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Identificação</div><div class="card-sub">Número, ano e instituição</div></div>
+          </div>
+          <div class="fields-grid cols-3">
+            <div class="field">
+              <label>Número do Edital</label>
+              <input type="text" id="f_numero" placeholder="06" value="06"/>
+            </div>
+            <div class="field">
+              <label>Ano</label>
+              <input type="text" id="f_ano" placeholder="2026" value="2026"/>
+            </div>
+            <div class="field">
+              <label>Campus</label>
+              <input type="text" id="f_campus" placeholder="Rio Grande" value="Rio Grande"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">PDF do Edital</div><div class="card-sub">Arquivo exibido para os candidatos na página de leitura</div></div>
+          </div>
+          <div id="pdfUploadArea" style="border:2px dashed var(--border2);border-radius:var(--radius-sm);padding:1.5rem;text-align:center;cursor:pointer;transition:all .2s;position:relative"
+            ondragover="event.preventDefault();this.style.borderColor='var(--verde)'"
+            ondragleave="this.style.borderColor='var(--border2)'"
+            ondrop="handlePdfDrop(event)">
+            <input type="file" accept=".pdf" id="pdfFileInput" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%"
+              onchange="handlePdfFile(this.files[0])"/>
+            <div id="pdfUploadInner">
+              <div style="font-size:2rem;margin-bottom:.5rem">📄</div>
+              <div style="font-size:.88rem;font-weight:600;color:var(--text-dim)">Clique ou arraste o PDF aqui</div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">Somente arquivos .pdf</div>
+            </div>
+          </div>
+          <div id="pdfFileInfo" style="display:none;margin-top:1rem;display:none;align-items:center;gap:.85rem;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:.85rem 1rem">
+            <span style="font-size:1.3rem">✅</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:.87rem;font-weight:600;color:var(--text)" id="pdfFileName">—</div>
+              <div style="font-size:.75rem;color:var(--text-muted)" id="pdfFileSize">—</div>
+            </div>
+            <button onclick="removePdf()" style="background:none;border:none;color:var(--vermelho);cursor:pointer;font-size:1.1rem;padding:.2rem">×</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Valores Mensais das Bolsas</div><div class="card-sub">Relacionados à carga horária semanal</div></div>
+          </div>
+          <div class="fields-grid cols-2">
+            <div class="field">
+              <label>4h semanais (R$)</label>
+              <input type="number" id="f_v4h" value="175"/>
+            </div>
+            <div class="field">
+              <label>8h semanais (R$)</label>
+              <input type="number" id="f_v8h" value="350"/>
+            </div>
+            <div class="field">
+              <label>12h semanais (R$)</label>
+              <input type="number" id="f_v12h" value="525"/>
+            </div>
+            <div class="field">
+              <label>16h semanais (R$)</label>
+              <input type="number" id="f_v16h" value="700"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Vigências das Bolsas</div><div class="card-sub">Datas de início e término por modalidade</div></div>
+          </div>
+          <div class="fields-grid cols-2">
+            <div class="field"><label>Ensino — Início</label><input type="date" id="f_ensino_ini" value="2026-04-06"/></div>
+            <div class="field"><label>Ensino — Término</label><input type="date" id="f_ensino_fim" value="2026-12-31"/></div>
+            <div class="field"><label>Pesquisa — Início</label><input type="date" id="f_pesq_ini" value="2026-04-06"/></div>
+            <div class="field"><label>Pesquisa — Término</label><input type="date" id="f_pesq_fim" value="2026-12-31"/></div>
+            <div class="field"><label>Extensão — Início</label><input type="date" id="f_ext_ini" value="2026-05-02"/></div>
+            <div class="field"><label>Extensão — Término</label><input type="date" id="f_ext_fim" value="2026-11-30"/></div>
+            <div class="field"><label>Indissociáveis — Início</label><input type="date" id="f_ind_ini" value="2026-04-06"/></div>
+            <div class="field"><label>Indissociáveis — Término</label><input type="date" id="f_ind_fim" value="2026-12-31"/></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div><div class="card-title">Contatos por Segmento</div><div class="card-sub">E-mails para envio de documentos e recursos</div></div>
+          </div>
+          <div class="fields-grid cols-2">
+            <div class="field"><label>E-mail Ensino</label><input type="email" id="f_email_ensino" value="projetos.ensino@riogrande.ifrs.edu.br"/></div>
+            <div class="field"><label>E-mail Pesquisa</label><input type="email" id="f_email_pesq" value="dppi@riogrande.ifrs.edu.br"/></div>
+            <div class="field"><label>E-mail Extensão</label><input type="email" id="f_email_ext" value="dex@riogrande.ifrs.edu.br"/></div>
+            <div class="field"><label>E-mail Indissociáveis</label><input type="email" id="f_email_ind" value="dppi@riogrande.ifrs.edu.br"/></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PÁGINA: CRONOGRAMA ── -->
+      <div id="page-cronograma" class="tab-panel">
+        <div class="page-header">
+          <div><h2>Cronograma</h2><p>Datas e responsáveis de cada fase do processo seletivo.</p></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost" onclick="saveRascunho()">Salvar rascunho</button>
+            <button class="btn btn-primary" onclick="publishEdital()">Publicar edital</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:1fr 180px 200px 36px;gap:1rem;padding:.5rem 0 .75rem;border-bottom:1px solid var(--border);margin-bottom:.25rem">
+            <div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)">Etapa</div>
+            <div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)">Data limite</div>
+            <div style="font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)">Responsável</div>
+            <div></div>
+          </div>
+          <div id="cronoList"></div>
+          <div class="crono-add-row">
+            <button class="btn-crono-add" onclick="addCronoItem()">+ Adicionar etapa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PÁGINA: PROJETOS ── -->
+      <div id="page-projetos" class="tab-panel">
+        <div class="page-header">
+          <div><h2>Projetos</h2><p>Gerencie os projetos disponíveis para inscrição por segmento.</p></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost" onclick="saveRascunho()">Salvar rascunho</button>
+            <button class="btn btn-primary" onclick="openAddProjeto()">+ Novo projeto</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" onclick="filterProj('todos',this)">Todos</button>
+          <button class="tab" onclick="filterProj('ensino',this)">Ensino</button>
+          <button class="tab" onclick="filterProj('pesquisa',this)">Pesquisa</button>
+          <button class="tab" onclick="filterProj('extensao',this)">Extensão</button>
+          <button class="tab" onclick="filterProj('indissociaveis',this)">Indissociáveis</button>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="proj-table" id="projetoTable">
+            <thead>
+              <tr>
+                <th>Projeto</th>
+                <th>Segmento</th>
+                <th>Coordenador</th>
+                <th>Bolsas</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="projetoBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── PÁGINA: INSCRIÇÕES ── -->
+      <div id="page-inscricoes" class="tab-panel">
+        <div class="page-header">
+          <div><h2>Inscrições</h2><p>Candidatos inscritos via portal (leitura em tempo real do Sheets).</p></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost" onclick="toast('Exportando CSV...','info')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exportar CSV
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="empty">
+            <div class="ico">📋</div>
+            <div>As inscrições aparecerão aqui quando o edital for publicado.</div>
+            <div style="margin-top:.5rem;font-size:.78rem;">Conectado ao Google Sheets via Apps Script</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══ MODAL: NOVO / EDITAR PROJETO ═══ -->
+<div class="modal-overlay" id="modalProjeto">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalProjetoTitle">Novo Projeto</h3>
+      <button class="btn-close" onclick="closeModal('modalProjeto')">×</button>
+    </div>
+    <div class="fields-grid" style="gap:1rem">
+      <div class="field">
+        <label>Nome do Projeto</label>
+        <input type="text" id="mp_nome" placeholder="Ex: Monitorias de Cálculo I"/>
+      </div>
+      <div class="fields-grid cols-2">
+        <div class="field">
+          <label>Segmento</label>
+          <select id="mp_seg">
+            <option value="ensino">Ensino</option>
+            <option value="pesquisa">Pesquisa</option>
+            <option value="extensao">Extensão</option>
+            <option value="indissociaveis">Indissociáveis</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nº de Vagas</label>
+          <input type="number" id="mp_vagas" placeholder="1" min="1" value="1"/>
+        </div>
+      </div>
+      <div class="fields-grid cols-2">
+        <div class="field">
+          <label>Nome do Coordenador</label>
+          <input type="text" id="mp_coord" placeholder="Prof. João Silva"/>
+        </div>
+        <div class="field">
+          <label>E-mail do Coordenador</label>
+          <input type="email" id="mp_email" placeholder="coord@riogrande.ifrs.edu.br"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Bolsas disponíveis</label>
+        <div id="bolsasContainer"></div>
+        <button type="button" class="btn-bolsa-add" onclick="addBolsaRow()">+ Adicionar tipo de bolsa</button>
+      </div>
+      <div class="field">
+        <label>Requisitos / Perfil do candidato</label>
+        <textarea id="mp_req" placeholder="Ex: Estar cursando a partir do 2º semestre de Engenharia. Ter cursado Cálculo I."></textarea>
+      </div>
+      <div class="field">
+        <label>Critérios de Seleção</label>
+        <textarea id="mp_crit" placeholder="Ex: Análise de currículo (40%) + Entrevista (60%)"></textarea>
+      </div>
+      <div class="field">
+        <label>Forma de Seleção</label>
+        <select id="mp_forma">
+          <option value="presencial">Presencial</option>
+          <option value="remota">Remota</option>
+          <option value="hibrida">Híbrida</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalProjeto')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProjeto()">Salvar projeto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: DUPLICAR EDITAL ═══ -->
+<div class="modal-overlay" id="modalDuplicar">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-header">
+      <h3>Duplicar Edital</h3>
+      <button class="btn-close" onclick="closeModal('modalDuplicar')">×</button>
+    </div>
+    <p style="font-size:.87rem;color:var(--text-dim);margin-bottom:1.25rem;line-height:1.55">
+      Selecione o edital anterior para copiar todos os projetos e configurações como base para o novo ano.
+    </p>
+    <div id="dupList">
+      <div class="dup-card selected" onclick="selectDup(this,'2025')">
+        <div><div class="dup-year">2025</div><div class="dup-info">Edital 06/2025 · 24 projetos</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="dup-card" onclick="selectDup(this,'2024')">
+        <div><div class="dup-year">2024</div><div class="dup-info">Edital 05/2024 · 21 projetos</div></div>
+      </div>
+    </div>
+    <div style="background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.15);border-radius:var(--radius-sm);padding:.85rem 1rem;margin-top:1rem;font-size:.82rem;color:var(--amarelo);line-height:1.5">
+      ⚠️ Os dados serão copiados como <strong>rascunho</strong>. Nenhuma informação será publicada automaticamente.
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalDuplicar')">Cancelar</button>
+      <button class="btn btn-yellow" onclick="doDuplicar()">Duplicar como rascunho</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   CONFIGURAÇÃO — substitua pela URL do seu Apps Script
+═══════════════════════════════════════════════════ */
+const APPS_SCRIPT_URL = 'https://script.google.com/a/macros/riogrande.ifrs.edu.br/s/AKfycbwOZKRVvkNZWoh5MjuZLHDAse4UGJryQYfqtMYpaNU-LrYRmO1rb69E41BFLxc0glNKFw/exec';
+
+/* admins autorizados — idealmente vem do Sheets */
+const ADMINS = [
+  { email: 'admin@riogrande.ifrs.edu.br', senha: 'ifrs2026' },
+  { email: 'direcao@riogrande.ifrs.edu.br', senha: 'ifrs2026' }
+];
+
+/* ── VALORES por carga horária ── */
+const VALORES = { '4':175, '8':350, '12':525, '16':700 };
+
+/* ── CRONOGRAMA padrão ── */
+const CRONO_ITEMS = [
+  { label:'Publicação do edital',                  data:'2026-03-11', resp:'Direção de Ensino, Pesquisa e Extensão' },
+  { label:'Período de inscrição dos estudantes',   data:'2026-03-16', resp:'Candidatos às bolsas' },
+  { label:'Envio de documentos aos coordenadores', data:'2026-03-16', resp:'Candidatos às bolsas' },
+  { label:'Retorno do coordenador (horários)',     data:'2026-03-17', resp:'Coordenador(a) do Programa/Projeto' },
+  { label:'Publicação da lista de candidatos',     data:'2026-03-18', resp:'Direção de Ensino, Pesquisa e Extensão' },
+  { label:'Período para seleção dos bolsistas',    data:'2026-03-25', resp:'Coordenador(a) do Programa/Projeto' },
+  { label:'Envio da Ata de seleção',               data:'2026-03-25', resp:'Coordenador(a) do Programa/Projeto' },
+  { label:'Divulgação do resultado preliminar',    data:'2026-03-26', resp:'Direção de Ensino, Pesquisa e Extensão' },
+  { label:'Período para interposição de recursos', data:'2026-03-27', resp:'Candidatos às bolsas' },
+  { label:'Análise dos recursos',                  data:'2026-03-30', resp:'Coordenador(a) do Programa/Projeto' },
+  { label:'Divulgação do resultado final',         data:'2026-04-02', resp:'Direção de Ensino, Pesquisa e Extensão' },
+  { label:'Envio dos formulários do bolsista',     data:'2026-04-04', resp:'Coordenador(a) do Programa/Projeto' },
+  { label:'Início das atividades (Ensino/Pesquisa/Indissociáveis)', data:'2026-04-06', resp:'Bolsistas' },
+  { label:'Início das atividades (Extensão)',      data:'2026-05-02', resp:'Bolsistas' },
+  { label:'Término (Extensão / Ensino convertido)', data:'2026-11-30', resp:'Bolsistas' },
+  { label:'Término (Ensino / Pesquisa / Indissociáveis)', data:'2026-12-31', resp:'Bolsistas' },
+];
+
+/* ── PROJETOS de exemplo ── */
+let projetos = [
+  { id:1, nome:'Monitoria de Cálculo I', seg:'ensino', coord:'Prof. Ana Lima', email:'ana.lima@riogrande.ifrs.edu.br', bolsas:[{carga:'8',qtd:2},{carga:'4',qtd:1}], req:'Cursando Engenharia a partir do 3º semestre.', crit:'Análise de histórico + entrevista.', forma:'presencial' },
+  { id:2, nome:'Iniciação Científica em IA', seg:'pesquisa', coord:'Prof. Bruno Melo', email:'bruno.melo@riogrande.ifrs.edu.br', bolsas:[{carga:'12',qtd:1}], req:'Conhecimento básico em Python.', crit:'Carta de intenção + entrevista.', forma:'remota' },
+  { id:3, nome:'Extensão Comunitária Digital', seg:'extensao', coord:'Profa. Carla Souza', email:'carla.souza@riogrande.ifrs.edu.br', bolsas:[{carga:'8',qtd:3}], req:'Disponibilidade aos sábados.', crit:'Portfólio + entrevista.', forma:'hibrida' },
+  { id:4, nome:'Ensino-Pesquisa-Extensão: Sustentabilidade', seg:'indissociaveis', coord:'Prof. Diego Paz', email:'diego.paz@riogrande.ifrs.edu.br', bolsas:[{carga:'16',qtd:1},{carga:'8',qtd:1}], req:'Sem restrição de curso.', crit:'Entrevista presencial.', forma:'presencial' },
+];
+
+let editandoProj = null;
+let filtroSeg    = 'todos';
+let selectedDup  = '2025';
+let isPublished  = false;
+
+/* ═══ LOGIN ═══ */
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const senha = document.getElementById('loginPass').value;
+  const admin = ADMINS.find(a => a.email === email && a.senha === senha);
+  if (!admin) {
+    document.getElementById('loginError').classList.add('show');
+    return;
+  }
+  sessionStorage.setItem('admin_email', email);
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  const name = email.split('@')[0].replace('.', ' ');
+  document.getElementById('userNameSB').textContent = name;
+  document.getElementById('userAvatarSB').textContent = name[0].toUpperCase();
+  renderCrono();
+  renderProjetos();
+}
+
+function doLogout() {
+  sessionStorage.removeItem('admin_email');
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+}
+
+if (sessionStorage.getItem('admin_email')) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  renderCrono(); renderProjetos();
+}
+
+/* ═══ NAVEGAÇÃO ═══ */
+function showPage(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+/* ═══ CRONOGRAMA DINÂMICO ═══ */
+function renderCrono() {
+  const c = document.getElementById('cronoList');
+  c.innerHTML = CRONO_ITEMS.map((item, i) => `
+    <div class="crono-row">
+      <input type="text" value="${item.label}"
+        onchange="CRONO_ITEMS[${i}].label=this.value"
+        style="background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:.45rem .7rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:.85rem;outline:none;width:100%"
+        placeholder="Descrição da etapa"/>
+      <input type="date" value="${item.data}" onchange="CRONO_ITEMS[${i}].data=this.value"
+        style="background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:.45rem .7rem;color:var(--text);font-family:'DM Mono',monospace;font-size:.82rem;outline:none;width:100%"/>
+      <input type="text" value="${item.resp}"
+        onchange="CRONO_ITEMS[${i}].resp=this.value"
+        style="background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:.45rem .7rem;color:var(--text);font-family:'Outfit',sans-serif;font-size:.82rem;outline:none;width:100%"
+        placeholder="Responsável"/>
+      <button class="btn-crono-del" onclick="removeCronoItem(${i})" title="Remover etapa">×</button>
+    </div>`).join('');
+}
+
+function addCronoItem() {
+  CRONO_ITEMS.push({ label:'Nova etapa', data:'', resp:'' });
+  renderCrono();
+  // foca no novo campo
+  const rows = document.querySelectorAll('.crono-row');
+  if (rows.length) rows[rows.length-1].querySelector('input').focus();
+}
+
+function removeCronoItem(i) {
+  if (CRONO_ITEMS.length <= 1) { toast('O cronograma precisa ter ao menos uma etapa.','error'); return; }
+  if (!confirm('Remover esta etapa do cronograma?')) return;
+  CRONO_ITEMS.splice(i, 1);
+  renderCrono();
+}
+
+/* ═══ PROJETOS ═══ */
+function renderProjetos() {
+  const body = document.getElementById('projetoBody');
+  const list = filtroSeg === 'todos' ? projetos : projetos.filter(p => p.seg === filtroSeg);
+  if (!list.length) {
+    body.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="ico">📂</div>Nenhum projeto neste segmento.</div></td></tr>`;
+    return;
+  }
+  const segLabel = { ensino:'Ensino', pesquisa:'Pesquisa', extensao:'Extensão', indissociaveis:'Indissociáveis' };
+  const segClass = { ensino:'seg-ensino', pesquisa:'seg-pesquisa', extensao:'seg-extensao', indissociaveis:'seg-indissoc' };
+  body.innerHTML = list.map(p => `
+    <tr>
+      <td><strong style="font-size:.88rem">${p.nome}</strong></td>
+      <td><span class="proj-seg ${segClass[p.seg]}">${segLabel[p.seg]}</span></td>
+      <td>
+        <div style="font-size:.87rem">${p.coord}</div>
+        <div style="font-size:.75rem;color:var(--text-muted)">${p.email}</div>
+      </td>
+      <td>${(p.bolsas||[]).map(b=>`<span class="tag" style="margin:.1rem .1rem .1rem 0;display:inline-block">${b.qtd}× ${b.carga}h <span style="color:var(--verde)">R$${VALORES[b.carga]||'?'}</span></span>`).join('')}</td>
+      <td>
+        <div style="display:flex;gap:.4rem">
+          <button class="btn btn-ghost" style="padding:.4rem .7rem;font-size:.78rem" onclick="editProjeto(${p.id})">Editar</button>
+          <button class="btn btn-danger" style="padding:.4rem .7rem;font-size:.78rem" onclick="deleteProjeto(${p.id})">×</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function filterProj(seg, btn) {
+  filtroSeg = seg;
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderProjetos();
+}
+
+function openAddProjeto() {
+  editandoProj = null;
+  document.getElementById('modalProjetoTitle').textContent = 'Novo Projeto';
+  ['mp_nome','mp_coord','mp_email','mp_req','mp_crit'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('mp_seg').value   = 'ensino';
+  document.getElementById('mp_forma').value = 'presencial';
+  renderBolsasForm([{ carga:'8', qtd:1 }]);
+  openModal('modalProjeto');
+}
+
+function editProjeto(id) {
+  const p = projetos.find(x => x.id === id);
+  if (!p) return;
+  editandoProj = id;
+  document.getElementById('modalProjetoTitle').textContent = 'Editar Projeto';
+  document.getElementById('mp_nome').value  = p.nome;
+  document.getElementById('mp_seg').value   = p.seg;
+  document.getElementById('mp_coord').value = p.coord;
+  document.getElementById('mp_email').value = p.email;
+  document.getElementById('mp_req').value   = p.req;
+  document.getElementById('mp_crit').value  = p.crit;
+  document.getElementById('mp_forma').value = p.forma;
+  renderBolsasForm(p.bolsas && p.bolsas.length ? p.bolsas : [{ carga:'8', qtd:1 }]);
+  openModal('modalProjeto');
+}
+
+/* ── bolsas múltiplas ── */
+function renderBolsasForm(bolsas) {
+  const c = document.getElementById('bolsasContainer');
+  c.innerHTML = bolsas.map((b, i) => `
+    <div class="bolsa-row" id="bolsa-row-${i}">
+      <div class="field" style="margin:0">
+        <label>Carga Horária</label>
+        <select onchange="updateBolsaValor(${i})">
+          ${['4','8','12','16'].map(v=>`<option value="${v}" ${b.carga==v?'selected':''}>${v} horas — R$ ${VALORES[v]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label>Quantidade de Vagas</label>
+        <input type="number" min="1" value="${b.qtd||1}" placeholder="1"/>
+      </div>
+      <button type="button" class="btn-bolsa-del" onclick="removeBolsaRow(${i})" title="Remover">×</button>
+    </div>`).join('');
+}
+
+function addBolsaRow() {
+  const rows = document.querySelectorAll('.bolsa-row');
+  const newBolsas = getBolsasFromForm();
+  newBolsas.push({ carga:'8', qtd:1 });
+  renderBolsasForm(newBolsas);
+}
+
+function removeBolsaRow(i) {
+  const bolsas = getBolsasFromForm();
+  if (bolsas.length <= 1) { toast('O projeto precisa ter ao menos uma bolsa.','error'); return; }
+  bolsas.splice(i, 1);
+  renderBolsasForm(bolsas);
+}
+
+function getBolsasFromForm() {
+  return Array.from(document.querySelectorAll('.bolsa-row')).map(row => ({
+    carga: row.querySelector('select').value,
+    qtd:   parseInt(row.querySelector('input[type="number"]').value) || 1,
+  }));
+}
+
+function deleteProjeto(id) {
+  if (!confirm('Remover este projeto?')) return;
+  projetos = projetos.filter(p => p.id !== id);
+  renderProjetos();
+  toast('Projeto removido.', 'error');
+}
+
+function saveProjeto() {
+  const nome = document.getElementById('mp_nome').value.trim();
+  if (!nome) { toast('Informe o nome do projeto.','error'); return; }
+  const bolsas = getBolsasFromForm();
+  const data = {
+    id:     editandoProj || Date.now(),
+    nome,
+    seg:    document.getElementById('mp_seg').value,
+    coord:  document.getElementById('mp_coord').value.trim(),
+    email:  document.getElementById('mp_email').value.trim(),
+    bolsas,
+    req:    document.getElementById('mp_req').value.trim(),
+    crit:   document.getElementById('mp_crit').value.trim(),
+    forma:  document.getElementById('mp_forma').value,
+  };
+  if (editandoProj) {
+    projetos = projetos.map(p => p.id === editandoProj ? data : p);
+    toast('Projeto atualizado!', 'success');
+  } else {
+    projetos.push(data);
+    toast('Projeto adicionado!', 'success');
+  }
+  closeModal('modalProjeto');
+  renderProjetos();
+}
+
+/* ═══ PDF DO EDITAL ═══ */
+let pdfEdital = null; // { name, size, dataUrl }
+
+function handlePdfDrop(e) {
+  e.preventDefault();
+  document.getElementById('pdfUploadArea').style.borderColor = 'var(--border2)';
+  const file = e.dataTransfer?.files?.[0];
+  if (file) handlePdfFile(file);
+}
+
+function handlePdfFile(file) {
+  if (!file || file.type !== 'application/pdf') {
+    toast('Selecione um arquivo PDF válido.', 'error');
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    toast('PDF muito grande. Máximo: 20MB.', 'error');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    pdfEdital = { name: file.name, size: file.size, dataUrl: e.target.result };
+    showPdfInfo();
+    toast('PDF carregado!', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function showPdfInfo() {
+  if (!pdfEdital) return;
+  document.getElementById('pdfUploadInner').style.display = 'none';
+  const info = document.getElementById('pdfFileInfo');
+  info.style.display = 'flex';
+  document.getElementById('pdfFileName').textContent = pdfEdital.name;
+  const kb = (pdfEdital.size / 1024).toFixed(0);
+  const mb = (pdfEdital.size / (1024*1024)).toFixed(2);
+  document.getElementById('pdfFileSize').textContent = pdfEdital.size > 1024*1024 ? `${mb} MB` : `${kb} KB`;
+}
+
+function removePdf() {
+  pdfEdital = null;
+  document.getElementById('pdfFileInfo').style.display = 'none';
+  document.getElementById('pdfUploadInner').style.display = 'block';
+  document.getElementById('pdfFileInput').value = '';
+}
+
+/* ═══ SALVAR / PUBLICAR ═══ */
+function saveRascunho() {
+  const payload = getPayload();
+  localStorage.setItem('edital_rascunho', JSON.stringify(payload));
+  toast('Rascunho salvo localmente!', 'info');
+  // Em produção: enviar para Apps Script
+  // fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({action:'saveRascunho', ...payload}) })
+}
+
+function publishEdital() {
+  if (!confirm('Publicar o edital? Os candidatos poderão visualizá-lo e se inscrever.')) return;
+  isPublished = true;
+  const badge = document.getElementById('statusBadge');
+  badge.className = 'status-badge publicado';
+  badge.innerHTML = '<span class="status-dot"></span> Publicado';
+  const payload = getPayload();
+  localStorage.setItem('edital_publicado', JSON.stringify(payload));
+  toast('✅ Edital publicado com sucesso!', 'success');
+  // Em produção: enviar para Apps Script
+  // fetch(APPS_SCRIPT_URL, { method:'POST', body: JSON.stringify({action:'publish', ...payload}) })
+}
+
+function getPayload() {
+  return {
+    numero:  document.getElementById('f_numero').value,
+    ano:     document.getElementById('f_ano').value,
+    campus:  document.getElementById('f_campus').value,
+    valores: { v4h: document.getElementById('f_v4h').value, v8h: document.getElementById('f_v8h').value, v12h: document.getElementById('f_v12h').value, v16h: document.getElementById('f_v16h').value },
+    vigencias: {
+      ensino:  { ini: document.getElementById('f_ensino_ini').value, fim: document.getElementById('f_ensino_fim').value },
+      pesquisa:{ ini: document.getElementById('f_pesq_ini').value,   fim: document.getElementById('f_pesq_fim').value },
+      extensao:{ ini: document.getElementById('f_ext_ini').value,    fim: document.getElementById('f_ext_fim').value },
+      indiss:  { ini: document.getElementById('f_ind_ini').value,    fim: document.getElementById('f_ind_fim').value },
+    },
+    emails: {
+      ensino: document.getElementById('f_email_ensino').value,
+      pesquisa: document.getElementById('f_email_pesq').value,
+      extensao: document.getElementById('f_email_ext').value,
+      indiss: document.getElementById('f_email_ind').value,
+    },
+    cronograma: CRONO_ITEMS,
+    projetos,
+    pdfUrl: pdfEdital ? pdfEdital.dataUrl : (editalConfig?.pdfUrl || ''),
+    pdfNome: pdfEdital ? pdfEdital.name : '',
+    status: isPublished ? 'publicado' : 'rascunho',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/* ═══ DUPLICAR ═══ */
+function openDuplicar() { openModal('modalDuplicar'); }
+function selectDup(el, ano) {
+  document.querySelectorAll('.dup-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedDup = ano;
+}
+function doDuplicar() {
+  closeModal('modalDuplicar');
+  toast(`Edital ${selectedDup} duplicado como rascunho!`, 'info');
+  isPublished = false;
+  const badge = document.getElementById('statusBadge');
+  badge.className = 'status-badge rascunho';
+  badge.innerHTML = '<span class="status-dot"></span> Rascunho';
+}
+
+/* ═══ MODAL ═══ */
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+/* ═══ TOAST ═══ */
+function toast(msg, type='success') {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  const icons = { success:'✅', error:'❌', info:'💡' };
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]||''}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+/* carregar rascunho salvo */
+(function loadRascunho() {
+  const saved = localStorage.getItem('edital_rascunho');
+  if (!saved) return;
+  try {
+    const d = JSON.parse(saved);
+    if (d.numero) document.getElementById('f_numero').value = d.numero;
+    if (d.ano)    document.getElementById('f_ano').value    = d.ano;
+    if (d.projetos && d.projetos.length) projetos = d.projetos;
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

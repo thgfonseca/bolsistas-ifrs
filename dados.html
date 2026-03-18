@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dados Pessoais — IFRS Bolsistas 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:          #F4F2ED;
+      --surface:     #FFFFFF;
+      --surface2:    #ECEAE3;
+      --border:      #DEDAD0;
+      --verde:       #1D5C3A;
+      --verde-vivo:  #27A85F;
+      --verde-pale:  #E8F5EE;
+      --text:        #1A1916;
+      --text-dim:    #5C5A52;
+      --text-muted:  #9E9B90;
+      --vermelho:    #C0392B;
+      --verm-pale:   #FDEAEA;
+      --radius:      16px;
+      --radius-sm:   10px;
+      --shadow:      0 2px 16px rgba(0,0,0,.07);
+    }
+    html, body { min-height:100vh; font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); }
+
+    /* stepper — igual edital.html */
+    .stepper-bar {
+      background:var(--surface); border-bottom:1px solid var(--border);
+      padding:.9rem 2rem; position:sticky; top:0; z-index:40;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .stepper-brand { display:flex; align-items:center; gap:.65rem; }
+    .brand-dot { width:8px; height:8px; border-radius:50%; background:var(--verde-vivo); box-shadow:0 0 8px var(--verde-vivo); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+    .brand-name { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; color:var(--verde); }
+    .steps { display:flex; align-items:center; gap:0; }
+    .step { display:flex; align-items:center; gap:.5rem; padding:.35rem .7rem; border-radius:100px; font-size:.75rem; font-weight:700; color:var(--text-muted); }
+    .step.active { background:var(--verde-pale); color:var(--verde); }
+    .step.done   { color:var(--verde-vivo); }
+    .step-num { width:22px; height:22px; border-radius:50%; border:2px solid currentColor; display:flex; align-items:center; justify-content:center; font-size:.68rem; font-weight:800; flex-shrink:0; }
+    .step.done .step-num { background:var(--verde-vivo); border-color:var(--verde-vivo); color:#fff; }
+    .step.done .step-num::after { content:'✓'; }
+    .step.done .step-label { display:none; }
+    .step-sep { width:24px; height:1px; background:var(--border); flex-shrink:0; }
+    .stepper-user { display:flex; align-items:center; gap:.5rem; font-size:.8rem; color:var(--text-dim); }
+    .user-dot { width:28px; height:28px; border-radius:50%; background:var(--verde); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:800; }
+
+    /* content */
+    .content-wrap { max-width:680px; margin:0 auto; padding:2.5rem 2rem; }
+
+    .page-header { margin-bottom:2rem; }
+    .page-header .eyebrow { font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--verde-vivo); margin-bottom:.4rem; }
+    .page-header h1 { font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; line-height:1.2; color:var(--text); margin-bottom:.4rem; }
+    .page-header p { font-size:.88rem; color:var(--text-dim); line-height:1.55; }
+
+    /* form card */
+    .form-section {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--radius); padding:1.75rem;
+      box-shadow:var(--shadow); margin-bottom:1.25rem;
+    }
+    .form-section h2 {
+      font-family:'Playfair Display',serif; font-size:1rem; font-weight:700;
+      color:var(--text); margin-bottom:1.25rem; padding-bottom:.75rem;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:.6rem;
+    }
+    .form-section h2 .sec-icon { font-size:1rem; }
+
+    .fields-grid { display:grid; gap:1rem; }
+    .fields-grid.cols-2 { grid-template-columns:1fr 1fr; }
+    .fields-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+
+    .field { display:flex; flex-direction:column; gap:.4rem; }
+    .field label { font-size:.75rem; font-weight:700; color:var(--text-dim); letter-spacing:.05em; text-transform:uppercase; }
+    .field label .req { color:var(--vermelho); margin-left:.2rem; }
+
+    .field input, .field select {
+      padding:.78rem 1rem; background:var(--bg); border:1.5px solid var(--border);
+      border-radius:var(--radius-sm); color:var(--text);
+      font-family:'Nunito',sans-serif; font-size:.93rem; outline:none;
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .field input:focus, .field select:focus {
+      border-color:var(--verde); box-shadow:0 0 0 3px rgba(29,92,58,.08);
+    }
+    .field input.readonly-field {
+      background:var(--surface2); color:var(--text-dim); cursor:default;
+      border-color:var(--border);
+    }
+    .field input.error { border-color:var(--vermelho); }
+    .field .error-msg { font-size:.75rem; color:var(--vermelho); display:none; }
+    .field .error-msg.show { display:block; }
+    .field input::placeholder, .field select::placeholder { color:var(--text-muted); }
+    .field select option { background:var(--surface); }
+
+    /* hint */
+    .field-hint { font-size:.75rem; color:var(--text-muted); line-height:1.4; }
+
+    /* botões nav */
+    .nav-btns {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-top:1.75rem; gap:1rem;
+    }
+    .btn {
+      display:inline-flex; align-items:center; gap:.5rem;
+      padding:.75rem 1.5rem; border-radius:var(--radius-sm);
+      font-family:'Nunito',sans-serif; font-size:.92rem; font-weight:700;
+      cursor:pointer; transition:all .15s; border:1.5px solid transparent;
+    }
+    .btn-ghost { background:var(--surface); color:var(--text-dim); border-color:var(--border); }
+    .btn-ghost:hover { background:var(--surface2); color:var(--text); }
+    .btn-primary {
+      background:var(--verde); color:#fff; border-color:var(--verde);
+      box-shadow:0 4px 16px rgba(29,92,58,.2); flex:1; justify-content:center;
+      font-family:'Playfair Display',serif; font-size:1rem;
+    }
+    .btn-primary:hover { background:#155230; transform:translateY(-1px); }
+    .btn-primary:disabled { background:var(--border); color:var(--text-muted); border-color:var(--border); box-shadow:none; transform:none; cursor:not-allowed; }
+
+    /* progresso */
+    .progress-wrap { margin-bottom:1.75rem; }
+    .progress-label { display:flex; justify-content:space-between; font-size:.75rem; color:var(--text-muted); margin-bottom:.4rem; }
+    .progress-bar { height:5px; background:var(--border); border-radius:100px; overflow:hidden; }
+    .progress-fill { height:100%; background:var(--verde-vivo); border-radius:100px; width:0%; transition:width .4s cubic-bezier(.22,.68,0,1.2); }
+
+    /* toast */
+    .toast-wrap { position:fixed; bottom:1.5rem; right:1.5rem; z-index:300; display:flex; flex-direction:column; gap:.5rem; }
+    .toast { display:flex; align-items:center; gap:.75rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:.8rem 1.1rem; font-size:.85rem; box-shadow:var(--shadow); animation:slideIn .3s ease both; min-width:260px; }
+    @keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+    .toast.error { border-left:3px solid var(--vermelho); }
+    .toast.ok    { border-left:3px solid var(--verde-vivo); }
+
+    @media(max-width:600px) {
+      .fields-grid.cols-2, .fields-grid.cols-3 { grid-template-columns:1fr; }
+      .steps .step-label { display:none; }
+      .stepper-bar { padding:.75rem 1rem; }
+      .content-wrap { padding:1.25rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- STEPPER -->
+<header class="stepper-bar">
+  <div class="stepper-brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">IFRS Rio Grande</span>
+  </div>
+  <div class="steps">
+    <div class="step done"><div class="step-num"></div><span class="step-label">Acesso</span></div>
+    <div class="step-sep"></div>
+    <div class="step done"><div class="step-num"></div><span class="step-label">Edital</span></div>
+    <div class="step-sep"></div>
+    <div class="step active"><div class="step-num">3</div><span class="step-label">Dados</span></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num">4</div><span class="step-label">Projetos</span></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num">5</div><span class="step-label">Documentos</span></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num">6</div><span class="step-label">Confirmação</span></div>
+  </div>
+  <div class="stepper-user">
+    <div class="user-dot" id="userDot">?</div>
+    <span id="userEmailDisplay">—</span>
+  </div>
+</header>
+
+<!-- CONTENT -->
+<div class="content-wrap">
+
+  <div class="page-header">
+    <div class="eyebrow">Passo 3 de 6</div>
+    <h1>Seus dados pessoais</h1>
+    <p>Preencha com atenção — estas informações serão usadas para sua identificação no processo seletivo e para emissão da bolsa.</p>
+  </div>
+
+  <!-- progresso de preenchimento -->
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Preenchimento</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- Seção 1: Identificação -->
+  <div class="form-section">
+    <h2><span class="sec-icon">👤</span> Identificação</h2>
+    <div class="fields-grid">
+      <div class="field">
+        <label>E-mail institucional</label>
+        <input type="email" id="f_email" class="readonly-field" readonly/>
+      </div>
+      <div class="fields-grid cols-2">
+        <div class="field">
+          <label>Nome completo <span class="req">*</span></label>
+          <input type="text" id="f_nome" placeholder="Como consta no documento oficial" oninput="updateProgress()"/>
+          <span class="error-msg" id="err_nome">Informe seu nome completo.</span>
+        </div>
+        <div class="field">
+          <label>Matrícula <span class="req">*</span></label>
+          <input type="text" id="f_matricula" placeholder="Ex: 2023100123" oninput="updateProgress()"/>
+          <span class="error-msg" id="err_matricula">Informe sua matrícula.</span>
+        </div>
+      </div>
+      <div class="fields-grid cols-2">
+        <div class="field">
+          <label>CPF <span class="req">*</span></label>
+          <input type="text" id="f_cpf" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this);updateProgress()"/>
+          <span class="error-msg" id="err_cpf">CPF inválido.</span>
+        </div>
+        <div class="field">
+          <label>Data de nascimento <span class="req">*</span></label>
+          <input type="date" id="f_nascimento" oninput="updateProgress()"/>
+          <span class="error-msg" id="err_nascimento">Informe sua data de nascimento.</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Telefone / WhatsApp <span class="req">*</span></label>
+        <input type="tel" id="f_telefone" placeholder="(53) 99999-9999" maxlength="15" oninput="maskTel(this);updateProgress()"/>
+        <span class="error-msg" id="err_telefone">Informe seu telefone.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seção 2: Vínculo Acadêmico -->
+  <div class="form-section">
+    <h2><span class="sec-icon">🎓</span> Vínculo Acadêmico</h2>
+    <div class="fields-grid">
+      <div class="field">
+        <label>Curso <span class="req">*</span></label>
+        <select id="f_curso" onchange="updateProgress()">
+          <option value="">Selecione seu curso…</option>
+          <optgroup label="Cursos Técnicos">
+            <option>Técnico em Eletrotécnica</option>
+            <option>Técnico em Química</option>
+            <option>Técnico em Informática</option>
+            <option>Técnico em Mecânica</option>
+            <option>Técnico em Administração</option>
+            <option>Técnico em Meio Ambiente</option>
+          </optgroup>
+          <optgroup label="Cursos Superiores">
+            <option>Engenharia Civil</option>
+            <option>Engenharia Elétrica</option>
+            <option>Engenharia de Controle e Automação</option>
+            <option>Tecnologia em Gestão Ambiental</option>
+            <option>Tecnologia em Análise e Desenvolvimento de Sistemas</option>
+            <option>Licenciatura em Matemática</option>
+            <option>Licenciatura em Química</option>
+            <option>Licenciatura em Física</option>
+          </optgroup>
+          <optgroup label="Pós-Graduação">
+            <option>Especialização em Educação Profissional</option>
+            <option>Mestrado Profissional em Engenharia</option>
+          </optgroup>
+        </select>
+        <span class="error-msg" id="err_curso">Selecione seu curso.</span>
+      </div>
+      <div class="fields-grid cols-2">
+        <div class="field">
+          <label>Semestre / Período atual <span class="req">*</span></label>
+          <select id="f_semestre" onchange="updateProgress()">
+            <option value="">Selecione…</option>
+            <option>1º semestre</option>
+            <option>2º semestre</option>
+            <option>3º semestre</option>
+            <option>4º semestre</option>
+            <option>5º semestre</option>
+            <option>6º semestre</option>
+            <option>7º semestre</option>
+            <option>8º semestre</option>
+            <option>9º semestre ou mais</option>
+            <option>1º ano (técnico)</option>
+            <option>2º ano (técnico)</option>
+            <option>3º ano (técnico)</option>
+          </select>
+          <span class="error-msg" id="err_semestre">Selecione seu semestre.</span>
+        </div>
+        <div class="field">
+          <label>Ano letivo <span class="req">*</span></label>
+          <select id="f_ano_letivo" onchange="updateProgress()">
+            <option value="">Selecione…</option>
+            <option>2026</option>
+            <option>2025</option>
+          </select>
+          <span class="error-msg" id="err_ano_letivo">Selecione o ano letivo.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- nav -->
+  <div class="nav-btns">
+    <button class="btn btn-ghost" onclick="history.back()">← Voltar</button>
+    <button class="btn btn-primary" id="btnAvancar" onclick="avancar()">
+      Continuar para Projetos →
+    </button>
+  </div>
+
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* guard */
+const userEmail = sessionStorage.getItem('user_email');
+if (!userEmail) location.href = 'login.html';
+if (!sessionStorage.getItem('ciencia_edital')) location.href = 'edital.html';
+
+/* preenche header */
+document.getElementById('userEmailDisplay').textContent = userEmail;
+document.getElementById('userDot').textContent = (sessionStorage.getItem('user_name') || userEmail)[0].toUpperCase();
+document.getElementById('f_email').value = userEmail;
+
+/* carrega dados salvos (se voltou) */
+const saved = JSON.parse(sessionStorage.getItem('dados_pessoais') || '{}');
+['nome','matricula','cpf','nascimento','telefone','curso','semestre','ano_letivo'].forEach(k => {
+  const el = document.getElementById('f_' + k);
+  if (el && saved[k]) el.value = saved[k];
+});
+
+/* máscaras */
+function maskCPF(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,11);
+  v = v.replace(/(\d{3})(\d)/,'$1.$2')
+       .replace(/(\d{3}\.\d{3})(\d)/,'$1.$2')
+       .replace(/(\d{3}\.\d{3}\.\d{3})(\d)/,'$1-$2');
+  el.value = v;
+}
+function maskTel(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,11);
+  if (v.length <= 10) v = v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3');
+  else                v = v.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3');
+  el.value = v;
+}
+
+/* progresso */
+const REQUIRED = ['f_nome','f_matricula','f_cpf','f_nascimento','f_telefone','f_curso','f_semestre','f_ano_letivo'];
+function updateProgress() {
+  const filled = REQUIRED.filter(id => {
+    const el = document.getElementById(id);
+    return el && el.value.trim() !== '';
+  }).length;
+  const pct = Math.round((filled / REQUIRED.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent  = pct + '%';
+}
+updateProgress();
+
+/* validação */
+function validarCPF(cpf) {
+  cpf = cpf.replace(/\D/g,'');
+  if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
+  let s = 0;
+  for (let i=0;i<9;i++) s += parseInt(cpf[i]) * (10-i);
+  let r = (s*10) % 11; if (r===10||r===11) r=0;
+  if (r !== parseInt(cpf[9])) return false;
+  s = 0;
+  for (let i=0;i<10;i++) s += parseInt(cpf[i]) * (11-i);
+  r = (s*10) % 11; if (r===10||r===11) r=0;
+  return r === parseInt(cpf[10]);
+}
+
+function showErr(id, show) {
+  const inp = document.getElementById('f_' + id);
+  const err = document.getElementById('err_' + id);
+  if (!inp || !err) return;
+  inp.classList.toggle('error', show);
+  err.classList.toggle('show', show);
+}
+
+function avancar() {
+  let ok = true;
+  const nome = document.getElementById('f_nome').value.trim();
+  if (!nome || nome.split(' ').length < 2) { showErr('nome', true); ok = false; } else showErr('nome', false);
+
+  const mat = document.getElementById('f_matricula').value.trim();
+  if (!mat) { showErr('matricula', true); ok = false; } else showErr('matricula', false);
+
+  const cpf = document.getElementById('f_cpf').value;
+  if (!validarCPF(cpf)) { showErr('cpf', true); ok = false; } else showErr('cpf', false);
+
+  const nasc = document.getElementById('f_nascimento').value;
+  if (!nasc) { showErr('nascimento', true); ok = false; } else showErr('nascimento', false);
+
+  const tel = document.getElementById('f_telefone').value.replace(/\D/g,'');
+  if (tel.length < 10) { showErr('telefone', true); ok = false; } else showErr('telefone', false);
+
+  ['curso','semestre','ano_letivo'].forEach(k => {
+    const v = document.getElementById('f_' + k).value;
+    if (!v) { showErr(k, true); ok = false; } else showErr(k, false);
+  });
+
+  if (!ok) { toast('Corrija os campos destacados.', 'error'); return; }
+
+  // salva na sessão
+  sessionStorage.setItem('dados_pessoais', JSON.stringify({
+    nome:       document.getElementById('f_nome').value.trim(),
+    email:      userEmail,
+    matricula:  document.getElementById('f_matricula').value.trim(),
+    cpf:        document.getElementById('f_cpf').value,
+    nascimento: document.getElementById('f_nascimento').value,
+    telefone:   document.getElementById('f_telefone').value,
+    curso:      document.getElementById('f_curso').value,
+    semestre:   document.getElementById('f_semestre').value,
+    ano_letivo: document.getElementById('f_ano_letivo').value,
+  }));
+  window.location.href = 'projetos.html';
+}
+
+function toast(msg, type='ok') {
+  const wrap = document.getElementById('toastWrap');
+  const el   = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='error'?'❌':'✅'}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+</script>
+</body>
+</html>
